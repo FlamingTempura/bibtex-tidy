@@ -11,7 +11,7 @@ import { renderValueNode } from "../valueNodes.ts";
  * - https://texdoc.org/serve/biber.pdf/0
  */
 
-export const monthAliases: Record<string, string[]> = {
+export const monthAliases: Record<string, [string, ...string[]]> = {
 	jan: ["1", "jan", "january"],
 	feb: ["2", "feb", "february"],
 	mar: ["3", "mar", "march"],
@@ -26,30 +26,28 @@ export const monthAliases: Record<string, string[]> = {
 	dec: ["12", "dec", "december"],
 };
 
-export function createAbbreviateMonthsTransform(): Transform {
+export function createFormatMonthsTransform(numeric: boolean): Transform {
 	const months = new Map<string, string>(
 		Object.entries(monthAliases).flatMap(([abbr, aliases]) =>
-			aliases.map((alias) => [alias, abbr]),
+			aliases.map((alias) => [alias, numeric ? aliases[0] : abbr]),
 		),
 	);
 	const visit = (node: ValueNode, ctx: AstContext) => {
-		if (closestAncestor(ctx, "field")?.name.toLowerCase() !== "month") {
+		const field = closestAncestor(ctx, "field");
+		if (
+			field?.name.toLowerCase() !== "month" ||
+			(numeric && field.value.values.length !== 1)
+		) {
 			return [node];
 		}
-		const abbr = abbreviateMonth(renderValueNode(node), months);
-		return [abbr ? new LiteralNode(abbr) : node];
+		const month = months.get(renderValueNode(node).toLowerCase());
+		return [month ? new LiteralNode(month) : node];
 	};
 	return {
-		name: "abbreviate-months",
+		name: "format-months",
+		dependencies: numeric ? ["enclose-braces", "prefer-curly"] : undefined,
 		apply: (ast) => ({
 			ast: walkAst(ast, { literal: visit, braced: visit, quoted: visit }),
 		}),
 	};
-}
-
-function abbreviateMonth(
-	month: string,
-	months: Map<string, string>,
-): string | undefined {
-	return months.get(month.toLowerCase());
 }

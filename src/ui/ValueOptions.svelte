@@ -18,7 +18,7 @@ let { options, onchange }: Props = $props();
 let curly = $derived(options.curly ?? false);
 let stripEnclosingBraces = $derived(options.stripEnclosingBraces ?? false);
 let numeric = $derived(options.numeric ?? false);
-let months = $derived(options.months ?? false);
+let months = $derived(Boolean(options.months));
 let dropAllCaps = $derived(options.dropAllCaps ?? false);
 let transformSpecialCharactersEnabled = $derived(
 	(options.escape !== undefined && options.escape !== false) ||
@@ -140,7 +140,26 @@ const splitFields = (checked: boolean, value: string): string[] | undefined =>
 		option="months"
 		checked={months}
 		onchange={(v) => updateOptions({ months: v })}
-	/>
+	>
+		<Label>
+			<Radio
+				name="monthFormat"
+				value="abbreviated"
+				checked={options.months === true}
+				onchange={() => updateOptions({ months: true })}
+			/>
+			Three-letter abbreviations
+		</Label>
+		<Label>
+			<Radio
+				name="monthFormat"
+				value="month-numeric"
+				checked={options.months === "numeric"}
+				onchange={() => updateOptions({ months: "numeric" })}
+			/>
+			Numbers (1 to 12)
+		</Label>
+	</Option>
 
 	<Option
 		option="dropAllCaps"

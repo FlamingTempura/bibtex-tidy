@@ -1048,13 +1048,16 @@ var optionDefinitions = [
   },
   {
     key: "months",
-    cli: { "--months": true },
-    toCLI: /* @__PURE__ */ __name((val) => val ? "--months" : void 0, "toCLI"),
-    title: "Abbreviate months",
+    cli: { "--months": /* @__PURE__ */ __name((args) => args[0] === "numeric" ? "numeric" : true, "--months") },
+    toCLI: /* @__PURE__ */ __name((val) => {
+      if (val === "numeric") return "--months=numeric";
+      return val ? "--months" : void 0;
+    }, "toCLI"),
+    title: "Format months",
     description: [
-      "Convert all months to three letter abbreviations (jan, feb, etc)."
+      "Convert months to three-letter abbreviations (jan, feb, etc.) with --months, or to integers from 1 to 12 with --months=numeric."
     ],
-    type: "boolean",
+    type: "boolean | 'numeric'",
     defaultValue: false
   },
   {
@@ -1512,31 +1515,29 @@ var monthAliases = {
   nov: ["11", "nov", "november"],
   dec: ["12", "dec", "december"]
 };
-function createAbbreviateMonthsTransform() {
+function createFormatMonthsTransform(numeric) {
   const months = new Map(
     Object.entries(monthAliases).flatMap(
-      ([abbr, aliases]) => aliases.map((alias) => [alias, abbr])
+      ([abbr, aliases]) => aliases.map((alias) => [alias, numeric ? aliases[0] : abbr])
     )
   );
   const visit2 = /* @__PURE__ */ __name((node, ctx) => {
-    if (closestAncestor(ctx, "field")?.name.toLowerCase() !== "month") {
+    const field = closestAncestor(ctx, "field");
+    if (field?.name.toLowerCase() !== "month" || numeric && field.value.values.length !== 1) {
       return [node];
     }
-    const abbr = abbreviateMonth(renderValueNode(node), months);
-    return [abbr ? new LiteralNode(abbr) : node];
+    const month = months.get(renderValueNode(node).toLowerCase());
+    return [month ? new LiteralNode(month) : node];
   }, "visit");
   return {
-    name: "abbreviate-months",
+    name: "format-months",
+    dependencies: numeric ? ["enclose-braces", "prefer-curly"] : void 0,
     apply: /* @__PURE__ */ __name((ast) => ({
       ast: walkAst(ast, { literal: visit2, braced: visit2, quoted: visit2 })
     }), "apply")
   };
 }
-__name(createAbbreviateMonthsTransform, "createAbbreviateMonthsTransform");
-function abbreviateMonth(month, months) {
-  return months.get(month.toLowerCase());
-}
-__name(abbreviateMonth, "abbreviateMonth");
+__name(createFormatMonthsTransform, "createFormatMonthsTransform");
 
 // src/transforms/alignValues.ts
 function createAlignValuesTransform(column) {
@@ -5220,7 +5221,7 @@ __name(sortPipeline, "sortPipeline");
 function generateTransformPipeline(options) {
   const pipeline = [];
   if (options.months) {
-    pipeline.push(createAbbreviateMonthsTransform());
+    pipeline.push(createFormatMonthsTransform(options.months === "numeric"));
   }
   if (options.dropAllCaps) {
     pipeline.push(createDropAllCapsTransform());

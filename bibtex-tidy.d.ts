@@ -49,11 +49,11 @@ declare type BibTeXTidyOptions = {
      */
     numeric?: boolean;
     /**
-     * Abbreviate months
+     * Format months
      *
-     * Convert all months to three letter abbreviations (jan, feb, etc).
+     * Convert months to three-letter abbreviations (jan, feb, etc.) with --months, or to integers from 1 to 12 with --months=numeric.
      */
-    months?: boolean;
+    months?: boolean | 'numeric';
     /**
      * Indent with spaces
      *
