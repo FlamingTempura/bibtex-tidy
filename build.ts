@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import {
 	chmod,
+	copyFile,
 	mkdir,
 	mkdtempDisposable,
 	readFile,
@@ -315,6 +316,10 @@ async function buildCLI() {
 async function buildWebBundle() {
 	console.time("Web bundle built");
 	await build(webBuildOptions);
+	await copyFile(
+		"node_modules/@ibm/plex-mono/LICENSE.txt",
+		join(WEB_PATH, "plex-LICENSE.txt"),
+	);
 	console.timeEnd("Web bundle built");
 }
 

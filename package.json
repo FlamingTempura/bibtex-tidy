@@ -43,6 +43,8 @@
 		"@codemirror/commands": "^6.11.2",
 		"@codemirror/language": "^6.13.1",
 		"@codemirror/view": "^6.44.2",
+		"@ibm/plex-mono": "^2.5.0",
+		"@ibm/plex-sans": "^2.0.0",
 		"@lezer/generator": "^1.8.1",
 		"@lezer/highlight": "^1.2.5",
 		"@microsoft/api-extractor": "^7.60.2",

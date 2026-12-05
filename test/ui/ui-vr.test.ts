@@ -42,6 +42,15 @@ async function newLoadedPage(browser: Browser): Promise<Page> {
 	await page.goto(WEB_URL);
 	await page.waitForFunction(() => window.cmEditor);
 	await page.evaluate(() => document.fonts.ready);
+	expect(
+		await page.evaluate(() =>
+			[
+				'400 14px "IBM Plex Mono"',
+				'300 14px "IBM Plex Sans"',
+				'500 14px "IBM Plex Sans"',
+			].every((font) => document.fonts.check(font)),
+		),
+	).toBe(true);
 	await page.addStyleTag({
 		content: ".cm-cursor { display: none !important; }",
 	});

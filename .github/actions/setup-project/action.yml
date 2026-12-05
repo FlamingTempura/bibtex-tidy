@@ -14,4 +14,6 @@ runs:
         package-manager-cache: false
     - name: Install dependencies
       shell: bash
+      env:
+        IBM_TELEMETRY_DISABLED: "true"
       run: npm ci

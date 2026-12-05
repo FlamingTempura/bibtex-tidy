@@ -99,28 +99,31 @@ function getOptionsFromURL(): OptionsNormalized | undefined {
 		font-family: 'IBM Plex Sans';
 		font-style: normal;
 		font-weight: 300;
+		font-display: swap;
 		src:
 			local('IBM Plex Sans Light'),
 			local('IBMPlexSans-Light'),
-			url('./fonts/Plex/IBMPlexSans-Light.woff2') format('woff2');
+			url('@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Light.woff2') format('woff2');
 	}
 	@font-face {
 		font-family: 'IBM Plex Sans';
 		font-style: normal;
 		font-weight: 500;
+		font-display: swap;
 		src:
-			local('IBM Plex Sans Regular'),
-			local('IBMPlexSans-Regular'),
-			url('./fonts/Plex/IBMPlexSans-Medium.woff2') format('woff2');
+			local('IBM Plex Sans Medium'),
+			local('IBMPlexSans-Medium'),
+			url('@ibm/plex-sans/fonts/complete/woff2/IBMPlexSans-Medium.woff2') format('woff2');
 	}
 	@font-face {
-		font-family: 'Inconsolata';
+		font-family: 'IBM Plex Mono';
 		font-style: normal;
 		font-weight: 400;
+		font-display: swap;
 		src:
-			local('Inconsolata Regular'),
-			local('Inconsolata-Regular'),
-			url('./fonts/Inconsolata/Inconsolata-Regular.woff2') format('woff2');
+			local('IBM Plex Mono'),
+			local('IBMPlexMono'),
+			url('@ibm/plex-mono/fonts/complete/woff2/IBMPlexMono-Regular.woff2') format('woff2');
 	}
 
 	:global(:root) {
@@ -159,7 +162,7 @@ function getOptionsFromURL(): OptionsNormalized | undefined {
 		--light-gray: var(--light3);
 		--dark-gray: var(--light6);
 
-		--mono-normal: 400 14px 'Inconsolata', monospace;
+		--mono-normal: 400 14px 'IBM Plex Mono', monospace;
 		--sans-normal: 300 14px 'IBM Plex Sans', sans-serif;
 		--sans-h1: 500 16px 'IBM Plex Sans', sans-serif;
 		--sans-h2: 500 14px 'IBM Plex Sans', sans-serif;
