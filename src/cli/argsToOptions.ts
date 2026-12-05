@@ -13,10 +13,9 @@ for (const opt of optionDefinitions) {
 
 /**
  * <input files> <options> <options> <input files>
- * @param skipInputArgs If the input is stdin, then we should assume that any filename at
- * the end of the command is part of an option, not an input. E.g. `bibtex-tidy --output
- * foo.bib` with stdin should be assumed to be outputting to foo.bib (otherwise foo.bib
- * would be assumed to be the input file)
+ * @param skipInputArgs When stdin is available, keep trailing values on the
+ * option that accepts them. For example, `--output foo.bib` uses `foo.bib`
+ * as a destination when no input path is given.
  */
 export function argsToOptions(
 	argv: string[],
@@ -26,7 +25,11 @@ export function argsToOptions(
 	options: CLIOptions;
 	unknownArgs: string[];
 } {
-	const { "": inputPaths, ...kvs } = parseCLIArguments(argv, skipInputArgs);
+	const { "": inputPaths, ...kvs } = parseCLIArguments(
+		argv,
+		skipInputArgs,
+		(key) => !cliOptions[key] || typeof cliOptions[key].value === "function",
+	);
 
 	const options: CLIOptions = {};
 	const inputFiles = inputPaths ?? [];
