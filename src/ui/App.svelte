@@ -46,26 +46,31 @@ const updateOptions = (next: OptionsNormalized): void => {
 	syncOptionsToURL(next);
 };
 
-function handleTidy() {
+async function handleTidy() {
+	if (running) return;
 	running = true;
 	status = undefined;
 	error = undefined;
-	setTimeout(() => {
-		// TODO: requestAnimationFrame
-		try {
-			const result = tidy(bibtex, options);
-			bibtex = result.bibtex;
-			status = { status: "success", result };
-		} catch (e: unknown) {
-			console.error("bibtex parse problem:", e);
-			status = { status: "error", error: e };
-			if (e instanceof BibTeXSyntaxError) {
-				error = e;
-			}
-		} finally {
-			running = false;
+	await new Promise<void>((resolve) => {
+		// A task after the animation frame lets the busy state paint before tidy.
+		const resume = () => setTimeout(resolve, 0);
+		// Animation frames are paused in hidden tabs.
+		if (document.hidden) resume();
+		else requestAnimationFrame(resume);
+	});
+	try {
+		const result = tidy(bibtex, options);
+		bibtex = result.bibtex;
+		status = { status: "success", result };
+	} catch (e: unknown) {
+		console.error("bibtex parse problem:", e);
+		status = { status: "error", error: e };
+		if (e instanceof BibTeXSyntaxError) {
+			error = e;
 		}
-	}, 100);
+	} finally {
+		running = false;
+	}
 }
 
 function getOptionsFromURL(): OptionsNormalized | undefined {

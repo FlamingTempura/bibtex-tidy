@@ -2,6 +2,7 @@ import "../polyfills.ts";
 import assert from "node:assert";
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { argv, exit, versions } from "node:process";
+import { text } from "node:stream/consumers";
 import { manPage } from "../__generated__/manPage.ts";
 import type { BibTeXTidyOptions } from "../__generated__/optionsType.ts";
 import { version } from "../__generated__/version.ts";
@@ -80,7 +81,7 @@ async function tidyStdIn(options: BibTeXTidyOptions) {
 	}
 
 	console.log("Tidying...");
-	const result = tidy(await readStdin(), options);
+	const result = tidy(await text(process.stdin), options);
 
 	if (options.outputPath) {
 		await tidyToOutputFile(result, options.outputPath, options);
@@ -175,18 +176,6 @@ async function tidyToOutputFile(
 			console[level === "error" ? "error" : "log"](message);
 		}
 	}
-}
-
-async function readStdin(): Promise<string> {
-	return new Promise<string>((resolve) => {
-		let bibtex = "";
-		process.stdin
-			.on("data", (chunk) => {
-				bibtex += chunk;
-			})
-			.on("end", () => resolve(bibtex))
-			.setEncoding("utf8");
-	});
 }
 
 const origLog = console.log;

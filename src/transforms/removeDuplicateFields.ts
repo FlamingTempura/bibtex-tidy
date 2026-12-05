@@ -12,7 +12,7 @@ export function createRemoveDuplicateFieldsTransform(): Transform {
 					const entry = closestAncestor(ctx, "entry");
 					if (!entry) return [field];
 
-					const seen = seenByEntry.getOrInsert(entry, new Set());
+					const seen = seenByEntry.getOrInsertComputed(entry, () => new Set());
 					const name = field.name.toLocaleLowerCase();
 					if (seen.has(name)) return [];
 

@@ -17,10 +17,6 @@ export function createFormatPageRangeTransform(): Transform {
 }
 
 function formatPageRange(str: string): string {
-	let result = str;
-	// TODO: replace with replaceAll when more widespread node support
-	for (let i = 0; i < 4; i++) {
-		result = result.replace(/(\d)\s*-\s*(\d)/g, "$1--$2");
-	}
-	return result;
+	// Leave the following digit unconsumed so adjacent ranges match in one pass.
+	return str.replaceAll(/(\d)\s*-\s*(?=\d)/g, "$1--");
 }

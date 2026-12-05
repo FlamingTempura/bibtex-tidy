@@ -43,13 +43,9 @@ export function closestAncestor<Type extends Node["type"]>(
 	ctx: AstContext,
 	type: Type,
 ): Extract<Node, { type: Type }> | undefined {
-	for (let i = ctx.path.length - 1; i >= 0; i--) {
-		const node = ctx.path[i];
-		if (node?.type === type) {
-			return node as Extract<Node, { type: Type }>;
-		}
-	}
-	return undefined;
+	return ctx.path.findLast(
+		(node): node is Extract<Node, { type: Type }> => node.type === type,
+	);
 }
 
 /**

@@ -1360,6 +1360,183 @@ var require_es_array_at = __commonJS({
   }
 });
 
+// node_modules/core-js/internals/function-uncurry-this-clause.js
+var require_function_uncurry_this_clause = __commonJS({
+  "node_modules/core-js/internals/function-uncurry-this-clause.js"(exports, module) {
+    "use strict";
+    var classofRaw = require_classof_raw();
+    var uncurryThis = require_function_uncurry_this();
+    module.exports = function(fn) {
+      if (classofRaw(fn) === "Function") return uncurryThis(fn);
+    };
+  }
+});
+
+// node_modules/core-js/internals/function-bind-context.js
+var require_function_bind_context = __commonJS({
+  "node_modules/core-js/internals/function-bind-context.js"(exports, module) {
+    "use strict";
+    var uncurryThis = require_function_uncurry_this_clause();
+    var aCallable = require_a_callable();
+    var NATIVE_BIND = require_function_bind_native();
+    var bind = uncurryThis(uncurryThis.bind);
+    module.exports = function(fn, that) {
+      aCallable(fn);
+      return that === void 0 ? fn : NATIVE_BIND ? bind(fn, that) : function() {
+        return fn.apply(that, arguments);
+      };
+    };
+  }
+});
+
+// node_modules/core-js/internals/array-iteration-from-last.js
+var require_array_iteration_from_last = __commonJS({
+  "node_modules/core-js/internals/array-iteration-from-last.js"(exports, module) {
+    "use strict";
+    var bind = require_function_bind_context();
+    var IndexedObject = require_indexed_object();
+    var toObject = require_to_object();
+    var lengthOfArrayLike = require_length_of_array_like();
+    var createMethod = /* @__PURE__ */ __name(function(TYPE) {
+      var IS_FIND_LAST_INDEX = TYPE === 1;
+      return function($this, callbackfn, that) {
+        var O = toObject($this);
+        var self2 = IndexedObject(O);
+        var index = lengthOfArrayLike(self2);
+        var boundFunction = bind(callbackfn, that);
+        var value, result;
+        while (index-- > 0) {
+          value = self2[index];
+          result = boundFunction(value, index, O);
+          if (result) switch (TYPE) {
+            case 0:
+              return value;
+            // findLast
+            case 1:
+              return index;
+          }
+        }
+        return IS_FIND_LAST_INDEX ? -1 : void 0;
+      };
+    }, "createMethod");
+    module.exports = {
+      // `Array.prototype.findLast` method
+      // https://github.com/tc39/proposal-array-find-from-last
+      findLast: createMethod(0),
+      // `Array.prototype.findLastIndex` method
+      // https://github.com/tc39/proposal-array-find-from-last
+      findLastIndex: createMethod(1)
+    };
+  }
+});
+
+// node_modules/core-js/modules/es.array.find-last.js
+var require_es_array_find_last = __commonJS({
+  "node_modules/core-js/modules/es.array.find-last.js"() {
+    "use strict";
+    var $ = require_export();
+    var $findLast = require_array_iteration_from_last().findLast;
+    var addToUnscopables = require_add_to_unscopables();
+    $({ target: "Array", proto: true }, {
+      findLast: /* @__PURE__ */ __name(function findLast(callbackfn) {
+        return $findLast(this, callbackfn, arguments.length > 1 ? arguments[1] : void 0);
+      }, "findLast")
+    });
+    addToUnscopables("findLast");
+  }
+});
+
+// node_modules/core-js/internals/array-from-constructor-and-list.js
+var require_array_from_constructor_and_list = __commonJS({
+  "node_modules/core-js/internals/array-from-constructor-and-list.js"(exports, module) {
+    "use strict";
+    var lengthOfArrayLike = require_length_of_array_like();
+    module.exports = function(Constructor, list, $length) {
+      var index = 0;
+      var length = arguments.length > 2 ? $length : lengthOfArrayLike(list);
+      var result = new Constructor(length);
+      while (length > index) result[index] = list[index++];
+      return result;
+    };
+  }
+});
+
+// node_modules/core-js/internals/get-built-in-prototype-method.js
+var require_get_built_in_prototype_method = __commonJS({
+  "node_modules/core-js/internals/get-built-in-prototype-method.js"(exports, module) {
+    "use strict";
+    var globalThis2 = require_global_this();
+    module.exports = function(CONSTRUCTOR, METHOD) {
+      var Constructor = globalThis2[CONSTRUCTOR];
+      var Prototype = Constructor && Constructor.prototype;
+      return Prototype && Prototype[METHOD];
+    };
+  }
+});
+
+// node_modules/core-js/modules/es.array.to-sorted.js
+var require_es_array_to_sorted = __commonJS({
+  "node_modules/core-js/modules/es.array.to-sorted.js"() {
+    "use strict";
+    var $ = require_export();
+    var uncurryThis = require_function_uncurry_this();
+    var aCallable = require_a_callable();
+    var toIndexedObject = require_to_indexed_object();
+    var arrayFromConstructorAndList = require_array_from_constructor_and_list();
+    var getBuiltInPrototypeMethod = require_get_built_in_prototype_method();
+    var addToUnscopables = require_add_to_unscopables();
+    var $Array = Array;
+    var sort = uncurryThis(getBuiltInPrototypeMethod("Array", "sort"));
+    $({ target: "Array", proto: true }, {
+      toSorted: /* @__PURE__ */ __name(function toSorted(compareFn) {
+        if (compareFn !== void 0) aCallable(compareFn);
+        var O = toIndexedObject(this);
+        var A = arrayFromConstructorAndList($Array, O);
+        return sort(A, compareFn);
+      }, "toSorted")
+    });
+    addToUnscopables("toSorted");
+  }
+});
+
+// node_modules/core-js/internals/create-property.js
+var require_create_property = __commonJS({
+  "node_modules/core-js/internals/create-property.js"(exports, module) {
+    "use strict";
+    var DESCRIPTORS = require_descriptors();
+    var definePropertyModule = require_object_define_property();
+    var createPropertyDescriptor = require_create_property_descriptor();
+    module.exports = function(object, key, value) {
+      if (DESCRIPTORS) definePropertyModule.f(object, key, createPropertyDescriptor(0, value));
+      else object[key] = value;
+    };
+  }
+});
+
+// node_modules/core-js/modules/es.array.to-reversed.js
+var require_es_array_to_reversed = __commonJS({
+  "node_modules/core-js/modules/es.array.to-reversed.js"() {
+    "use strict";
+    var $ = require_export();
+    var lengthOfArrayLike = require_length_of_array_like();
+    var toIndexedObject = require_to_indexed_object();
+    var createProperty = require_create_property();
+    var addToUnscopables = require_add_to_unscopables();
+    var $Array = Array;
+    $({ target: "Array", proto: true }, {
+      toReversed: /* @__PURE__ */ __name(function toReversed() {
+        var O = toIndexedObject(this);
+        var len = lengthOfArrayLike(O);
+        var A = new $Array(len);
+        var k = 0;
+        for (; k < len; k++) createProperty(A, k, O[len - k - 1]);
+        return A;
+      }, "toReversed")
+    });
+    addToUnscopables("toReversed");
+  }
+});
+
 // node_modules/core-js/internals/map-helpers.js
 var require_map_helpers = __commonJS({
   "node_modules/core-js/internals/map-helpers.js"(exports, module) {
@@ -1378,22 +1555,27 @@ var require_map_helpers = __commonJS({
   }
 });
 
-// node_modules/core-js/modules/es.map.get-or-insert.js
-var require_es_map_get_or_insert = __commonJS({
-  "node_modules/core-js/modules/es.map.get-or-insert.js"() {
+// node_modules/core-js/modules/es.map.get-or-insert-computed.js
+var require_es_map_get_or_insert_computed = __commonJS({
+  "node_modules/core-js/modules/es.map.get-or-insert-computed.js"() {
     "use strict";
     var $ = require_export();
+    var aCallable = require_a_callable();
     var MapHelpers = require_map_helpers();
     var IS_PURE = require_is_pure();
     var get = MapHelpers.get;
     var has = MapHelpers.has;
     var set = MapHelpers.set;
     $({ target: "Map", proto: true, real: true, forced: IS_PURE }, {
-      getOrInsert: /* @__PURE__ */ __name(function getOrInsert(key, value) {
-        if (has(this, key)) return get(this, key);
+      getOrInsertComputed: /* @__PURE__ */ __name(function getOrInsertComputed(key, callbackfn) {
+        var hasKey = has(this, key);
+        aCallable(callbackfn);
+        if (hasKey) return get(this, key);
+        if (key === 0 && 1 / key === -Infinity) key = 0;
+        var value = callbackfn(key);
         set(this, key, value);
         return value;
-      }, "getOrInsert")
+      }, "getOrInsertComputed")
     });
   }
 });
@@ -1415,30 +1597,77 @@ var require_weak_map_helpers = __commonJS({
   }
 });
 
-// node_modules/core-js/modules/es.weak-map.get-or-insert.js
-var require_es_weak_map_get_or_insert = __commonJS({
-  "node_modules/core-js/modules/es.weak-map.get-or-insert.js"() {
+// node_modules/core-js/internals/a-weak-map.js
+var require_a_weak_map = __commonJS({
+  "node_modules/core-js/internals/a-weak-map.js"(exports, module) {
+    "use strict";
+    var has = require_weak_map_helpers().has;
+    module.exports = function(it) {
+      has(it);
+      return it;
+    };
+  }
+});
+
+// node_modules/core-js/internals/a-weak-key.js
+var require_a_weak_key = __commonJS({
+  "node_modules/core-js/internals/a-weak-key.js"(exports, module) {
+    "use strict";
+    var WeakMapHelpers = require_weak_map_helpers();
+    var weakmap = new WeakMapHelpers.WeakMap();
+    var set = WeakMapHelpers.set;
+    var remove = WeakMapHelpers.remove;
+    module.exports = function(key) {
+      set(weakmap, key, 1);
+      remove(weakmap, key);
+      return key;
+    };
+  }
+});
+
+// node_modules/core-js/modules/es.weak-map.get-or-insert-computed.js
+var require_es_weak_map_get_or_insert_computed = __commonJS({
+  "node_modules/core-js/modules/es.weak-map.get-or-insert-computed.js"() {
     "use strict";
     var $ = require_export();
+    var aCallable = require_a_callable();
+    var aWeakMap = require_a_weak_map();
+    var aWeakKey = require_a_weak_key();
     var WeakMapHelpers = require_weak_map_helpers();
     var IS_PURE = require_is_pure();
     var get = WeakMapHelpers.get;
     var has = WeakMapHelpers.has;
     var set = WeakMapHelpers.set;
-    $({ target: "WeakMap", proto: true, real: true, forced: IS_PURE }, {
-      getOrInsert: /* @__PURE__ */ __name(function getOrInsert(key, value) {
+    var FORCED = IS_PURE || !(function() {
+      try {
+        if (WeakMap.prototype.getOrInsertComputed) (/* @__PURE__ */ new WeakMap()).getOrInsertComputed(1, function() {
+          throw 1;
+        });
+      } catch (error) {
+        return error instanceof TypeError;
+      }
+    })();
+    $({ target: "WeakMap", proto: true, real: true, forced: FORCED }, {
+      getOrInsertComputed: /* @__PURE__ */ __name(function getOrInsertComputed(key, callbackfn) {
+        if (!IS_PURE) aWeakMap(this);
+        aWeakKey(key);
+        aCallable(callbackfn);
         if (has(this, key)) return get(this, key);
+        var value = callbackfn(key);
         set(this, key, value);
         return value;
-      }, "getOrInsert")
+      }, "getOrInsertComputed")
     });
   }
 });
 
 // src/polyfills.ts
 var import_es_array = __toESM(require_es_array_at(), 1);
-var import_es_map = __toESM(require_es_map_get_or_insert(), 1);
-var import_es_weak_map = __toESM(require_es_weak_map_get_or_insert(), 1);
+var import_es_array2 = __toESM(require_es_array_find_last(), 1);
+var import_es_array3 = __toESM(require_es_array_to_sorted(), 1);
+var import_es_array4 = __toESM(require_es_array_to_reversed(), 1);
+var import_es_map = __toESM(require_es_map_get_or_insert_computed(), 1);
+var import_es_weak_map = __toESM(require_es_weak_map_get_or_insert_computed(), 1);
 
 // src/parsers/baseNode.ts
 var BaseNode = class {
@@ -2186,13 +2415,9 @@ function getField(entry, fieldName) {
 }
 __name(getField, "getField");
 function closestAncestor(ctx, type) {
-  for (let i = ctx.path.length - 1; i >= 0; i--) {
-    const node = ctx.path[i];
-    if (node?.type === type) {
-      return node;
-    }
-  }
-  return void 0;
+  return ctx.path.findLast(
+    (node) => node.type === type
+  );
 }
 __name(closestAncestor, "closestAncestor");
 function walkAst(root, visitors) {
@@ -5571,11 +5796,7 @@ function createFormatPageRangeTransform() {
 }
 __name(createFormatPageRangeTransform, "createFormatPageRangeTransform");
 function formatPageRange(str) {
-  let result = str;
-  for (let i = 0; i < 4; i++) {
-    result = result.replace(/(\d)\s*-\s*(\d)/g, "$1--$2");
-  }
-  return result;
+  return str.replaceAll(/(\d)\s*-\s*(?=\d)/g, "$1--");
 }
 __name(formatPageRange, "formatPageRange");
 
@@ -5867,7 +6088,7 @@ function generateKeys(entries, entryKeyTemplate) {
     valuesByEntry.set(entry, entryValues);
     const key = generateKey(entryValues, parsedTemplate);
     if (!key) continue;
-    entriesByKey.getOrInsert(key, []).push(entry);
+    entriesByKey.getOrInsertComputed(key, () => []).push(entry);
   }
   const keys = /* @__PURE__ */ new Map();
   for (const [key, entries2] of entriesByKey) {
@@ -6342,7 +6563,7 @@ function createRemoveDuplicateFieldsTransform() {
         field: /* @__PURE__ */ __name((field, ctx) => {
           const entry = closestAncestor(ctx, "entry");
           if (!entry) return [field];
-          const seen = seenByEntry.getOrInsert(entry, /* @__PURE__ */ new Set());
+          const seen = seenByEntry.getOrInsertComputed(entry, () => /* @__PURE__ */ new Set());
           const name = field.name.toLocaleLowerCase();
           if (seen.has(name)) return [];
           seen.add(name);
@@ -6532,7 +6753,7 @@ function sortEntries(root, sort) {
   const sortableChildren = root.children.filter(
     (item) => !fixedText.has(item)
   );
-  for (const prefixedKey of [...sort].reverse()) {
+  for (const prefixedKey of sort.toReversed()) {
     const desc = prefixedKey.startsWith("-");
     const key = desc ? prefixedKey.slice(1) : prefixedKey;
     sortableChildren.sort((a, b) => {
@@ -6582,7 +6803,7 @@ function createSortFieldsTransform(sortFields) {
 }
 __name(createSortFieldsTransform, "createSortFieldsTransform");
 function sortEntryFields(entry, fieldOrder) {
-  const fields = [...entry.fields].sort((a, b) => {
+  const fields = entry.fields.toSorted((a, b) => {
     const orderA = fieldOrder.indexOf(a.name.toLocaleLowerCase());
     const orderB = fieldOrder.indexOf(b.name.toLocaleLowerCase());
     if (orderA === -1 && orderB === -1) return 0;

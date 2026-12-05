@@ -99,7 +99,7 @@ export function createEditor(parent: HTMLElement, initialValue = "") {
 			});
 		},
 		addEventListener: (event: "change", callback: (value: string) => void) => {
-			events.getOrInsert(event, new Set()).add(callback);
+			events.getOrInsertComputed(event, () => new Set()).add(callback);
 		},
 		destroy: () => {
 			view.destroy();

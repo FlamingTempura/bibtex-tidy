@@ -14,7 +14,7 @@ export function createSortFieldsTransform(sortFields: string[]): Transform {
 }
 
 function sortEntryFields(entry: EntryNode, fieldOrder: string[]): EntryNode {
-	const fields = [...entry.fields].sort((a, b) => {
+	const fields = entry.fields.toSorted((a, b) => {
 		const orderA = fieldOrder.indexOf(a.name.toLocaleLowerCase());
 		const orderB = fieldOrder.indexOf(b.name.toLocaleLowerCase());
 		if (orderA === -1 && orderB === -1) return 0;

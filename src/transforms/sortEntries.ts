@@ -108,7 +108,7 @@ function sortEntries(root: RootNode, sort: string[]): RootNode {
 	const sortableChildren = root.children.filter(
 		(item) => !fixedText.has(item as TextNode),
 	);
-	for (const prefixedKey of [...sort].reverse()) {
+	for (const prefixedKey of sort.toReversed()) {
 		const desc = prefixedKey.startsWith("-");
 		const key = desc ? prefixedKey.slice(1) : prefixedKey;
 		sortableChildren.sort((a, b) => {

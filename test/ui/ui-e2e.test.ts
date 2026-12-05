@@ -201,11 +201,25 @@ describe("UI E2E specs", () => {
 		try {
 			await page.addInitScript(() => {
 				Reflect.deleteProperty(Array.prototype, "at");
-				Reflect.deleteProperty(Map.prototype, "getOrInsert");
-				Reflect.deleteProperty(WeakMap.prototype, "getOrInsert");
+				Reflect.deleteProperty(Array.prototype, "findLast");
+				Reflect.deleteProperty(Array.prototype, "toSorted");
+				Reflect.deleteProperty(Array.prototype, "toReversed");
+				Reflect.deleteProperty(Map.prototype, "getOrInsertComputed");
+				Reflect.deleteProperty(WeakMap.prototype, "getOrInsertComputed");
 			});
-			const result = await testWeb(page, "@book{x,title={Example}}");
-			expect(result.bibtex).toBe("@book{x,\n  title         = {Example}\n}\n");
+			const result = await testWeb(
+				page,
+				"@book{x,title={Example},title={Example}}",
+				{
+					generateKeys: "[title]",
+					sort: ["key"],
+					sortFields: ["title"],
+					removeDuplicateFields: true,
+				},
+			);
+			expect(result.bibtex).toBe(
+				"@book{Example,\n  title         = {Example}\n}\n",
+			);
 		} finally {
 			await page.close();
 		}

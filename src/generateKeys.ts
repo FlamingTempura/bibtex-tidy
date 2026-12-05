@@ -152,7 +152,7 @@ export function generateKeys(
 		const key = generateKey(entryValues, parsedTemplate);
 		if (!key) continue;
 
-		entriesByKey.getOrInsert(key, []).push(entry);
+		entriesByKey.getOrInsertComputed(key, () => []).push(entry);
 	}
 
 	const keys = new Map<EntryNode, string>();
