@@ -1,5 +1,5 @@
 NAME
-    BibTeX Tidy v1.15.1
+    BibTeX Tidy v1.16.0
 
 SYNOPSIS
     bibtex-tidy [infile] [-o outfile] [option...]

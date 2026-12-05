@@ -203,3 +203,11 @@ Providing multiple input files will only work in `--modify`/`-m` mode.
 ## v1.15.1
 
 - Support node versions earlier than 26
+
+## v1.16.0
+
+- Add numeric month formatting with `months: "numeric"` / `--months=numeric` and a matching web UI option (#532). Existing `--months` behavior still produces three-letter abbreviations.
+- Convert numeric months before applying enclosing braces so both options work together.
+- Preserve input filenames following CLI flags that do not take values, including noninteractive invocations (#531, fixes #489 and #495).
+- Load compatibility polyfills when importing the JavaScript API, fixing support for older Node versions (#529).
+- Preserve existing LaTeX commands and math expressions when using `escape: "new"`.
