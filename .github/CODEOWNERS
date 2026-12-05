@@ -1,0 +1,7 @@
+# Branch protection must require code owner review for these rules to apply.
+/.github/workflows/ @FlamingTempura
+/.github/actions/ @FlamingTempura
+/.github/CODEOWNERS @FlamingTempura
+/scripts/check-release.mjs @FlamingTempura
+/package.json @FlamingTempura
+/package-lock.json @FlamingTempura
