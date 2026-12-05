@@ -2676,7 +2676,7 @@ var optionDefinitions = [
     description: [
       "Input files will no longer be modified by default. Instead, you will need to specify `--modify`/`-m` option to overwrite the file, or `--output`/`-o` to output to a different file."
     ],
-    type: "string",
+    type: "boolean",
     defaultValue: void 0
   },
   {
@@ -2844,13 +2844,15 @@ var optionDefinitions = [
     cli: {
       "--duplicates": /* @__PURE__ */ __name((args) => {
         if (args.length === 0) return true;
+        const rules = [];
         for (const i of args) {
           if (i !== "doi" && i !== "key" && i !== "abstract" && i !== "citation") {
             console.error(`Invalid key for merge option: "${i}"`);
             process.exit(1);
           }
+          rules.push(i);
         }
-        return args;
+        return rules;
       }, "--duplicates")
     },
     toCLI: /* @__PURE__ */ __name((val) => {
@@ -3048,7 +3050,7 @@ var optionDefinitions = [
   },
   {
     key: "generateKeys",
-    cli: { "--generate-keys": /* @__PURE__ */ __name((args) => args.length > 0 ? args : true, "--generate-keys") },
+    cli: { "--generate-keys": /* @__PURE__ */ __name((args) => args[0] ?? true, "--generate-keys") },
     toCLI: /* @__PURE__ */ __name((val) => {
       if (val === true || val === DEFAULT_KEY_TEMPLATE)
         return "--generate-keys";
@@ -3172,10 +3174,11 @@ var optionDefinitions = [
 
 // src/optionUtils.ts
 function normalizeOptions(options) {
+  const cliOptions = options;
   return Object.fromEntries(
     optionDefinitions.map((def) => {
       const key = def.key;
-      const value = options[key];
+      const value = cliOptions[key];
       if (def.convertBoolean && typeof value === "boolean") {
         return [
           key,
@@ -5882,11 +5885,7 @@ function parseName(name) {
       return { first: nameStr(first), last: nameStr(last), pre: "", suf: "" };
     }
     case "FirstNames Prefixes LastNames": {
-      const [first, pre, last] = partition(tokens, [
-        "name",
-        "prefix",
-        "name"
-      ]);
+      const [first, pre, last] = partition(tokens, ["name", "prefix", "name"]);
       return {
         first: nameStr(first),
         pre: nameStr(pre),
@@ -5952,9 +5951,7 @@ function tokeniseName(name) {
 }
 __name(tokeniseName, "tokeniseName");
 function nameStr(tokens) {
-  return tokens.filter(
-    (token) => token.type !== "comma"
-  ).map((token) => token.value).join(" ");
+  return tokens.filter((token) => token.type !== "comma").map((token) => token.value).join(" ");
 }
 __name(nameStr, "nameStr");
 function isPrefixToken(token) {
@@ -6413,6 +6410,8 @@ function checkForDuplicates(entries, duplicateRules, merge) {
           }
           break;
         }
+        default:
+          rule;
       }
       if (duplicateOf && doMerge) {
         duplicateEntries.add(entry);
@@ -6453,6 +6452,8 @@ function mergeEntries(merge, duplicateOf, entry) {
     // TODO: case 'keep-both'
     case "first":
       return;
+    default:
+      merge;
   }
 }
 __name(mergeEntries, "mergeEntries");

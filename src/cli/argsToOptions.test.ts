@@ -1,6 +1,19 @@
 import { argsToOptions } from "./argsToOptions.ts";
 
 describe("argsToOptions", () => {
+	it("parses v2 as a boolean flag", () => {
+		expect(argsToOptions(["--v2"]).options).toEqual({ v2: true });
+	});
+
+	it("parses a citation key template as a string", () => {
+		expect(argsToOptions(["--generate-keys=[auth][year]"]).options).toEqual({
+			generateKeys: "[auth][year]",
+		});
+		expect(argsToOptions(["--generate-keys"]).options).toEqual({
+			generateKeys: true,
+		});
+	});
+
 	it("parses CLI arguments to bibtex options", () => {
 		expect(
 			argsToOptions([

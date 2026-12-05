@@ -1,15 +1,27 @@
-import { optionDefinitions } from "../optionDefinitions.ts";
+import {
+	type OptionDefinition,
+	optionDefinitions,
+} from "../optionDefinitions.ts";
 import type { CLIOptions } from "../optionUtils.ts";
 import { parseCLIArguments } from "../parsers/argsParser.ts";
 
-const cliOptions: Record<string, { option: keyof CLIOptions; value: unknown }> =
-	{};
+const cliOptions: Record<
+	string,
+	{ takesValues: boolean; apply: (options: CLIOptions, args: string[]) => void }
+> = {};
 
-for (const opt of optionDefinitions) {
-	for (const [cliArg, val] of Object.entries(opt.cli)) {
-		cliOptions[cliArg] = { option: opt.key as keyof CLIOptions, value: val };
+function registerOption<K extends keyof CLIOptions>(def: OptionDefinition<K>) {
+	for (const [cliArg, value] of Object.entries(def.cli)) {
+		cliOptions[cliArg] = {
+			takesValues: typeof value === "function",
+			apply: (options, args) => {
+				options[def.key] = typeof value === "function" ? value(args) : value;
+			},
+		};
 	}
 }
+
+optionDefinitions.forEach(registerOption);
 
 /**
  * <input files> <options> <options> <input files>
@@ -28,7 +40,7 @@ export function argsToOptions(
 	const { "": inputPaths, ...kvs } = parseCLIArguments(
 		argv,
 		skipInputArgs,
-		(key) => !cliOptions[key] || typeof cliOptions[key].value === "function",
+		(key) => cliOptions[key]?.takesValues ?? true,
 	);
 
 	const options: CLIOptions = {};
@@ -42,13 +54,7 @@ export function argsToOptions(
 			continue;
 		}
 
-		if (typeof cliOption.value === "function") {
-			options[cliOption.option] = cliOption.value(values);
-		} else {
-			//@ts-expect-error tricky typing
-			options[cliOption.option] =
-				cliOption.value as CLIOptions[typeof cliOption.option];
-		}
+		cliOption.apply(options, values);
 	}
 
 	return { inputFiles, options, unknownArgs };

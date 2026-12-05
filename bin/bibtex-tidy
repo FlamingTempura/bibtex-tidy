@@ -2800,7 +2800,7 @@ var optionDefinitions = [
     description: [
       "Input files will no longer be modified by default. Instead, you will need to specify `--modify`/`-m` option to overwrite the file, or `--output`/`-o` to output to a different file."
     ],
-    type: "string",
+    type: "boolean",
     defaultValue: void 0
   },
   {
@@ -2968,13 +2968,15 @@ var optionDefinitions = [
     cli: {
       "--duplicates": (args) => {
         if (args.length === 0) return true;
+        const rules = [];
         for (const i of args) {
           if (i !== "doi" && i !== "key" && i !== "abstract" && i !== "citation") {
             console.error(`Invalid key for merge option: "${i}"`);
             process.exit(1);
           }
+          rules.push(i);
         }
-        return args;
+        return rules;
       }
     },
     toCLI: (val) => {
@@ -3172,7 +3174,7 @@ var optionDefinitions = [
   },
   {
     key: "generateKeys",
-    cli: { "--generate-keys": (args) => args.length > 0 ? args : true },
+    cli: { "--generate-keys": (args) => args[0] ?? true },
     toCLI: (val) => {
       if (val === true || val === DEFAULT_KEY_TEMPLATE)
         return "--generate-keys";
@@ -3296,10 +3298,11 @@ var optionDefinitions = [
 
 // src/optionUtils.ts
 function normalizeOptions(options) {
+  const cliOptions2 = options;
   return Object.fromEntries(
     optionDefinitions.map((def) => {
       const key = def.key;
-      const value = options[key];
+      const value = cliOptions2[key];
       if (def.convertBoolean && typeof value === "boolean") {
         return [
           key,
@@ -5986,11 +5989,7 @@ function parseName(name) {
       return { first: nameStr(first), last: nameStr(last), pre: "", suf: "" };
     }
     case "FirstNames Prefixes LastNames": {
-      const [first, pre, last] = partition(tokens, [
-        "name",
-        "prefix",
-        "name"
-      ]);
+      const [first, pre, last] = partition(tokens, ["name", "prefix", "name"]);
       return {
         first: nameStr(first),
         pre: nameStr(pre),
@@ -6053,9 +6052,7 @@ function tokeniseName(name) {
   return tokens;
 }
 function nameStr(tokens) {
-  return tokens.filter(
-    (token) => token.type !== "comma"
-  ).map((token) => token.value).join(" ");
+  return tokens.filter((token) => token.type !== "comma").map((token) => token.value).join(" ");
 }
 function isPrefixToken(token) {
   return /^[a-z]/.test(token);
@@ -6491,6 +6488,8 @@ function checkForDuplicates(entries, duplicateRules, merge) {
           }
           break;
         }
+        default:
+          rule;
       }
       if (duplicateOf && doMerge) {
         duplicateEntries.add(entry);
@@ -6530,6 +6529,8 @@ function mergeEntries(merge, duplicateOf, entry) {
     // TODO: case 'keep-both'
     case "first":
       return;
+    default:
+      merge;
   }
 }
 
@@ -7191,16 +7192,22 @@ function parseLongCLIOption(arg) {
 
 // src/cli/argsToOptions.ts
 var cliOptions = {};
-for (const opt of optionDefinitions) {
-  for (const [cliArg, val] of Object.entries(opt.cli)) {
-    cliOptions[cliArg] = { option: opt.key, value: val };
+function registerOption(def) {
+  for (const [cliArg, value] of Object.entries(def.cli)) {
+    cliOptions[cliArg] = {
+      takesValues: typeof value === "function",
+      apply: (options, args) => {
+        options[def.key] = typeof value === "function" ? value(args) : value;
+      }
+    };
   }
 }
+optionDefinitions.forEach(registerOption);
 function argsToOptions(argv2, skipInputArgs) {
   const { "": inputPaths, ...kvs } = parseCLIArguments(
     argv2,
     skipInputArgs,
-    (key) => !cliOptions[key] || typeof cliOptions[key].value === "function"
+    (key) => cliOptions[key]?.takesValues ?? true
   );
   const options = {};
   const inputFiles = inputPaths ?? [];
@@ -7211,11 +7218,7 @@ function argsToOptions(argv2, skipInputArgs) {
       unknownArgs.push(key);
       continue;
     }
-    if (typeof cliOption.value === "function") {
-      options[cliOption.option] = cliOption.value(values);
-    } else {
-      options[cliOption.option] = cliOption.value;
-    }
+    cliOption.apply(options, values);
   }
   return { inputFiles, options, unknownArgs };
 }

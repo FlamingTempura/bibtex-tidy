@@ -116,16 +116,12 @@ export function parseName(name: string): Name {
 			return { first: "", last: nameStr(tokens), pre: "", suf: "" };
 
 		case "FirstName LastNames": {
-			const [first, last] = partition(tokens, ["name", "name"] as const);
+			const [first, last] = partition(tokens, ["name", "name"]);
 			return { first: nameStr(first), last: nameStr(last), pre: "", suf: "" };
 		}
 
 		case "FirstNames Prefixes LastNames": {
-			const [first, pre, last] = partition(tokens, [
-				"name",
-				"prefix",
-				"name",
-			] as const);
+			const [first, pre, last] = partition(tokens, ["name", "prefix", "name"]);
 
 			return {
 				first: nameStr(first),
@@ -140,7 +136,7 @@ export function parseName(name: string): Name {
 				"name",
 				"comma",
 				"prefix",
-			] as const);
+			]);
 			return {
 				last: nameStr(lastNames),
 				first: nameStr(firstNames),
@@ -155,7 +151,7 @@ export function parseName(name: string): Name {
 				"comma",
 				"comma",
 				"prefix",
-			] as const);
+			]);
 			return {
 				last: nameStr(lastNames),
 				suf: nameStr(suffixes),
@@ -197,9 +193,7 @@ function tokeniseName(name: string): Token[] {
 
 function nameStr(tokens: Token[]): string {
 	return tokens
-		.filter(
-			(token): token is Token & { value: string } => token.type !== "comma",
-		)
+		.filter((token) => token.type !== "comma")
 		.map((token) => token.value)
 		.join(" ");
 }
@@ -208,7 +202,7 @@ function isPrefixToken(token: string) {
 	return /^[a-z]/.test(token);
 }
 
-function partition<T extends readonly Token["type"][]>(
+function partition<const T extends readonly Token["type"][]>(
 	tokens: Token[],
 	divideBefore: T,
 ): { [I in keyof T]: Token[] } {

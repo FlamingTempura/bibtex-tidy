@@ -18,7 +18,7 @@ export type BibTeXTidyOptions = {
 	 *
 	 * Input files will no longer be modified by default. Instead, you will need to specify `--modify`/`-m` option to overwrite the file, or `--output`/`-o` to output to a different file.
 	 */
-	v2?: string;
+	v2?: boolean;
 	/**
 	 * Output path
 	 *

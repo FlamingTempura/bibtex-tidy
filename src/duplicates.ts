@@ -103,6 +103,8 @@ export function checkForDuplicates(
 					}
 					break;
 				}
+				default:
+					rule satisfies never;
 			}
 
 			if (duplicateOf && doMerge) {
@@ -150,5 +152,7 @@ function mergeEntries(
 		// TODO: case 'keep-both'
 		case "first":
 			return;
+		default:
+			merge satisfies never;
 	}
 }

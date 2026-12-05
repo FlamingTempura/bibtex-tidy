@@ -1,24 +1,24 @@
-import type { Options } from "./optionUtils.ts";
+import type { CLIOptions, DuplicateRule, Options } from "./optionUtils.ts";
 
-type Value = number | string | string[] | boolean | undefined;
-
-export type OptionDefinition = {
-	key: string;
-	cli: Record<string, Value | ((args: string[]) => Value)>;
-	toCLI?: (val: Value, opt: Options) => string | undefined;
-	title: string;
-	description?: string[];
-	examples?: string[];
-	type: string;
-	deprecated?: boolean;
-	defaultValue?: ((options: Options) => Value) | Value;
-	convertBoolean?: {
-		true: Value;
-		false: Value;
+export type OptionDefinition<K extends keyof CLIOptions = keyof CLIOptions> = {
+	[P in K]: {
+		key: P;
+		cli: Record<string, CLIOptions[P] | ((args: string[]) => CLIOptions[P])>;
+		toCLI?: (val: CLIOptions[P], opt: Options) => string | undefined;
+		title: string;
+		description?: string[];
+		examples?: string[];
+		type: string;
+		deprecated?: boolean;
+		defaultValue?: ((options: Options) => CLIOptions[P]) | CLIOptions[P];
+		convertBoolean?: {
+			true: Exclude<CLIOptions[P], boolean>;
+			false: Exclude<CLIOptions[P], boolean>;
+		};
 	};
-};
+}[K];
 
-const DEFAULT_MERGE_CHECK: string[] = ["doi", "citation", "abstract"];
+const DEFAULT_MERGE_CHECK: DuplicateRule[] = ["doi", "citation", "abstract"];
 export const DEFAULT_ALIGN = 14;
 export const DEFAULT_SPACE = 2;
 export const DEFAULT_WRAP = 80;
@@ -53,7 +53,7 @@ export const DEFAULT_SORT = ["key"];
 export const DEFAULT_KEY_TEMPLATE =
 	"[auth:required:lower][year:required][veryshorttitle:lower][duplicateNumber]";
 
-export const optionDefinitions: OptionDefinition[] = [
+export const optionDefinitions = [
 	{
 		key: "help",
 		cli: { "--help": true, "-h": true },
@@ -68,7 +68,7 @@ export const optionDefinitions: OptionDefinition[] = [
 		description: [
 			"Input files will no longer be modified by default. Instead, you will need to specify `--modify`/`-m` option to overwrite the file, or `--output`/`-o` to output to a different file.",
 		],
-		type: "string",
+		type: "boolean",
 		defaultValue: undefined,
 	},
 	{
@@ -239,6 +239,7 @@ export const optionDefinitions: OptionDefinition[] = [
 		cli: {
 			"--duplicates": (args) => {
 				if (args.length === 0) return true;
+				const rules: DuplicateRule[] = [];
 				for (const i of args) {
 					if (
 						i !== "doi" &&
@@ -249,8 +250,9 @@ export const optionDefinitions: OptionDefinition[] = [
 						console.error(`Invalid key for merge option: "${i}"`);
 						process.exit(1);
 					}
+					rules.push(i);
 				}
-				return args;
+				return rules;
 			},
 		},
 		toCLI: (val) => {
@@ -456,7 +458,7 @@ export const optionDefinitions: OptionDefinition[] = [
 
 	{
 		key: "generateKeys",
-		cli: { "--generate-keys": (args) => (args.length > 0 ? args : true) },
+		cli: { "--generate-keys": (args) => args[0] ?? true },
 		toCLI: (val) => {
 			if (val === true || val === DEFAULT_KEY_TEMPLATE)
 				return "--generate-keys";
@@ -576,4 +578,4 @@ export const optionDefinitions: OptionDefinition[] = [
 		defaultValue: true,
 		deprecated: true,
 	},
-];
+] satisfies OptionDefinition[];

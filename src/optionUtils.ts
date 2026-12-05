@@ -45,10 +45,11 @@ export type OptionsNormalized = Omit<
 };
 
 export function normalizeOptions(options: Options): OptionsNormalized {
+	const cliOptions: CLIOptions = options;
 	return Object.fromEntries(
-		optionDefinitions.map((def): [keyof OptionsNormalized, unknown] => {
-			const key = def.key as keyof OptionsNormalized;
-			const value = options[key];
+		optionDefinitions.map((def) => {
+			const key = def.key;
+			const value = cliOptions[key];
 			if (def.convertBoolean && typeof value === "boolean") {
 				return [
 					key,
