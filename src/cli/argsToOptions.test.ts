@@ -74,6 +74,24 @@ describe("argsToOptions", () => {
 		});
 	});
 
+	it("keeps an explicit stdin marker after a flag", () => {
+		expect(argsToOptions(["--curly", "-"], true)).toEqual({
+			inputFiles: ["-"],
+			options: { curly: true },
+			unknownArgs: [],
+		});
+	});
+
+	it("keeps a path after an inline option following a separated value", () => {
+		expect(
+			argsToOptions(["--space", "3", "--output=out.bib", "in.bib"], true),
+		).toEqual({
+			inputFiles: ["in.bib"],
+			options: { space: 3, outputPath: "out.bib" },
+			unknownArgs: [],
+		});
+	});
+
 	it("interprets duplicates CLI forms correctly (#456)", () => {
 		expect(argsToOptions(["--duplicates=doi"])).toEqual({
 			inputFiles: [],

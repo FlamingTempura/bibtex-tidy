@@ -1,0 +1,17 @@
+name: Set up project
+description: Set up Node and install locked project dependencies
+inputs:
+  cache:
+    description: Dependency cache type; disabled unless explicitly set to npm
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: ${{ inputs.cache }}
+        package-manager-cache: false
+    - name: Install dependencies
+      shell: bash
+      run: npm ci

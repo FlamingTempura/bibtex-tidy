@@ -1,0 +1,185 @@
+name: CI/CD
+
+on:
+  push:
+  pull_request:
+    branches: [master]
+
+  workflow_dispatch:
+    inputs:
+      published-version:
+        description: Verify this exact npm version after approval; leave blank to run CI/CD
+        required: false
+        type: string
+  schedule:
+    # Rescan unchanged code with new CodeQL queries and vulnerability knowledge.
+    - cron: "36 0 * * 2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.published-version || github.event_name == 'schedule' && 'schedule' || github.event.pull_request.number || github.ref }}
+  # Let master releases finish staging and tagging before the next run starts.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  run-tests:
+    if: github.event_name != 'schedule' && !inputs.published-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      release-needed: ${{ steps.release.outputs.needed }}
+      release-version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-project
+        with:
+          # Never restore or save caches for master builds used in releases.
+          cache: ${{ github.ref != 'refs/heads/master' && 'npm' || '' }}
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Biome Linter
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Check release eligibility
+        id: release
+        if: >-
+          github.ref == 'refs/heads/master' &&
+          github.event_name != 'pull_request' &&
+          github.repository == 'FlamingTempura/bibtex-tidy'
+        run: node scripts/check-release.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Pack tested npm package
+        if: steps.release.outputs.needed == 'true'
+        run: |
+          mkdir release
+          npm pack --ignore-scripts --pack-destination release
+          cd release
+          sha256sum ./*.tgz > SHA256SUMS
+
+      - name: Upload npm package
+        if: steps.release.outputs.needed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload visual regression artifacts
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-regression-artifacts
+          path: test-results/ui-vr/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  codeql:
+    name: CodeQL
+    if: ${{ !inputs.published-version && (github.event_name != 'push' || github.ref == 'refs/heads/master') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          build-mode: none
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+
+  # Future web deployment can consume a separate artifact from run-tests.
+  publish-npm:
+    needs: [run-tests, codeql]
+    if: needs.run-tests.outputs.release-needed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: write # Create the release tag after successful staging.
+      id-token: write # npm trusted publishing; no persistent npm credentials.
+    steps:
+      # No checkout, dependency installation, or package scripts in this job.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.12.1 # Includes npm >= 11.15.0 for staged publishing.
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: release
+      - name: Stage package for maintainer approval
+        working-directory: release
+        run: |
+          sha256sum --check SHA256SUMS
+          npm stage publish ./*.tgz --ignore-scripts --access public --provenance --registry=https://registry.npmjs.org
+      - name: Tag the source commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.run-tests.outputs.release-version }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/v$RELEASE_VERSION" -f "sha=$GITHUB_SHA"
+          echo "Staged bibtex-tidy@$RELEASE_VERSION from $GITHUB_SHA. Review and approve it with 2FA on npmjs.com." >> "$GITHUB_STEP_SUMMARY"
+          echo "After approval, run CI/CD with published-version=$RELEASE_VERSION to verify the npm installation." >> "$GITHUB_STEP_SUMMARY"
+
+  verify-published:
+    name: Verify published npm package
+    if: github.event_name == 'workflow_dispatch' && inputs.published-version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      RELEASE_VERSION: ${{ inputs.published-version }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.12.1
+          package-manager-cache: false
+      - name: Install and check the published CLI and library
+        run: |
+          node --input-type=module -e 'if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(process.env.RELEASE_VERSION)) throw new Error("Enter an exact package version")'
+          cd "$(mktemp -d "$RUNNER_TEMP/npm-check.XXXXXX")"
+          printf '%s\n' '{"private":true,"type":"module"}' > package.json
+          npm install --ignore-scripts --no-audit --no-fund --save-exact \
+            --registry=https://registry.npmjs.org "bibtex-tidy@$RELEASE_VERSION"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { createRequire } from 'node:module';
+          import { tidy } from 'bibtex-tidy';
+
+          const require = createRequire(`${process.cwd()}/package.json`);
+          assert.equal(require('bibtex-tidy/package.json').version, process.env.RELEASE_VERSION);
+          const binary = './node_modules/.bin/bibtex-tidy';
+          assert.equal(execFileSync(binary, ['--version'], { encoding: 'utf8' }).trim(), `v${process.env.RELEASE_VERSION}`);
+          const input = '@book{example,title={Example}}';
+          const expected = '@book{example,\n  title         = {Example}\n}\n';
+          assert.equal(tidy(input).bibtex, expected);
+          assert.equal(execFileSync(binary, [], { input, encoding: 'utf8' }), expected);
+          console.log(`Verified CLI and library from npm: bibtex-tidy@${process.env.RELEASE_VERSION}`);
+          NODE

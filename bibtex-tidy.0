@@ -1,5 +1,5 @@
 NAME
-    BibTeX Tidy v1.15.1
+    BibTeX Tidy v1.16.0
 
 SYNOPSIS
     bibtex-tidy [infile] [-o outfile] [option...]
@@ -48,8 +48,9 @@ OPTIONS
         example, {1998} will become 1998.
         
     --months
-        Convert all months to three letter abbreviations (jan,
-        feb, etc).
+        Convert months to three-letter abbreviations (jan, feb,
+        etc.) with --months, or to integers from 1 to 12 with
+        --months=numeric.
         
     --space
         Indent all fields with the specified number of spaces.

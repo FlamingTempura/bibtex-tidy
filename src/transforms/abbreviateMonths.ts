@@ -1,8 +1,5 @@
-import {
-	isNodeType,
-	LiteralNode,
-	type ValueNode,
-} from "../parsers/bibtexParser.ts";
+import { type AstContext, closestAncestor, walkAst } from "../ast.ts";
+import { LiteralNode, type ValueNode } from "../parsers/bibtexParser.ts";
 import type { Transform } from "../types.ts";
 import { renderValueNode } from "../valueNodes.ts";
 
@@ -14,7 +11,7 @@ import { renderValueNode } from "../valueNodes.ts";
  * - https://texdoc.org/serve/biber.pdf/0
  */
 
-export const monthAliases: Record<string, string[]> = {
+export const monthAliases: Record<string, [string, ...string[]]> = {
 	jan: ["1", "jan", "january"],
 	feb: ["2", "feb", "february"],
 	mar: ["3", "mar", "march"],
@@ -29,31 +26,28 @@ export const monthAliases: Record<string, string[]> = {
 	dec: ["12", "dec", "december"],
 };
 
-export function createAbbreviateMonthsTransform(): Transform {
+export function createFormatMonthsTransform(numeric: boolean): Transform {
 	const months = new Map<string, string>(
 		Object.entries(monthAliases).flatMap(([abbr, aliases]) =>
-			aliases.map((alias) => [alias, abbr]),
+			aliases.map((alias) => [alias, numeric ? aliases[0] : abbr]),
 		),
 	);
-	return {
-		name: "abbreviate-months",
-		apply: (ast) => {
-			ast.replace(
-				(node, ctx): node is ValueNode =>
-					isNodeType(node, "literal", "braced", "quoted") &&
-					ctx.closestAncestor("field")?.name.toLowerCase() === "month",
-				(node) => {
-					const abbr = abbreviateMonth(renderValueNode(node), months);
-					return abbr ? [new LiteralNode(node.parent, abbr)] : [node];
-				},
-			);
-		},
+	const visit = (node: ValueNode, ctx: AstContext) => {
+		const field = closestAncestor(ctx, "field");
+		if (
+			field?.name.toLowerCase() !== "month" ||
+			(numeric && field.value.values.length !== 1)
+		) {
+			return [node];
+		}
+		const month = months.get(renderValueNode(node).toLowerCase());
+		return [month ? new LiteralNode(month) : node];
 	};
-}
-
-function abbreviateMonth(
-	month: string,
-	months: Map<string, string>,
-): string | undefined {
-	return months.get(month.toLowerCase());
+	return {
+		name: "format-months",
+		dependencies: numeric ? ["prefer-curly"] : undefined,
+		apply: (ast) => ({
+			ast: walkAst(ast, { literal: visit, braced: visit, quoted: visit }),
+		}),
+	};
 }

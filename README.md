@@ -98,7 +98,8 @@ bibtex-tidy references.bib
       become 1998.
       
   --months
-      Convert all months to three letter abbreviations (jan, feb, etc).
+      Convert months to three-letter abbreviations (jan, feb, etc.) with --months,
+      or to integers from 1 to 12 with --months=numeric.
       
   --space
       Indent all fields with the specified number of spaces. Ignored if tab is set.

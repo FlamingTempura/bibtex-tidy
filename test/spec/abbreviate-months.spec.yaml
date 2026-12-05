@@ -140,3 +140,55 @@ expected: |
     title         = {Foo},
     month         = may
   }
+...
+title: convert month fields to numbers
+options:
+  months: numeric
+  curly: true
+input: |
+  @article{a, Month = {February}, note = {February}}
+  @article{b, month = "MaR"}
+  @article{c, month = dec}
+  @article{d, month = {8/9}}
+  @article{e, month = {Feb} # { issue}}
+  @article{f, month = {2}}
+expected: |
+  @article{a,
+    month         = 2,
+    note          = {February}
+  }
+  @article{b,
+    month         = 3
+  }
+  @article{c,
+    month         = 12
+  }
+  @article{d,
+    month         = {8/9}
+  }
+  @article{e,
+    month         = {Feb} # { issue}
+  }
+  @article{f,
+    month         = 2
+  }
+...
+title: convert month fields to numbers before enclosing braces
+options:
+  months: numeric
+  curly: true
+  enclosingBraces: [month]
+input: |
+  @article{a, month = {February}}
+  @article{b, month = "MaR"}
+  @article{c, month = dec}
+expected: |
+  @article{a,
+    month         = 2
+  }
+  @article{b,
+    month         = 3
+  }
+  @article{c,
+    month         = 12
+  }

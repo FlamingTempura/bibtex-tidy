@@ -136,13 +136,16 @@ export const optionDefinitions: OptionDefinition[] = [
 	},
 	{
 		key: "months",
-		cli: { "--months": true },
-		toCLI: (val) => (val ? "--months" : undefined),
-		title: "Abbreviate months",
+		cli: { "--months": (args) => (args[0] === "numeric" ? "numeric" : true) },
+		toCLI: (val) => {
+			if (val === "numeric") return "--months=numeric";
+			return val ? "--months" : undefined;
+		},
+		title: "Format months",
 		description: [
-			"Convert all months to three letter abbreviations (jan, feb, etc).",
+			"Convert months to three-letter abbreviations (jan, feb, etc.) with --months, or to integers from 1 to 12 with --months=numeric.",
 		],
-		type: "boolean",
+		type: "boolean | 'numeric'",
 		defaultValue: false,
 	},
 	{
