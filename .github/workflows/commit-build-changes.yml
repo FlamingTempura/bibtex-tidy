@@ -6,8 +6,13 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.head_ref }}
 
       - uses: actions/setup-node@v4
         with:
@@ -20,5 +25,7 @@ jobs:
         run: npm run build
 
       - uses: stefanzweifel/git-auto-commit-action@v4
+        # Fork pull requests have a read-only token and cannot push build changes.
+        if: github.event.pull_request.head.repo.full_name == github.repository
         with:
           commit_message: Apply changes from build
