@@ -18,12 +18,12 @@ const OPTIONS_WITH_SORTED_VALUES = [
 export function parseCLIArguments(
 	argv: string[],
 	noTrailingInputPaths?: boolean,
+	acceptsValues: (key: string) => boolean = () => true,
 ): Record<string, string[]> {
 	let inputPaths: string[] = [];
 	const keyValues: Record<string, string[]> = {};
 	let currKey: string | undefined;
 	let currValues: string[] = [];
-	let mode: "root" | "values" = "root";
 
 	function flushKey() {
 		if (!currKey) return;
@@ -44,24 +44,22 @@ export function parseCLIArguments(
 		if (matchesLongArg) {
 			flushKey();
 			const parsed = parseLongCLIOption(arg);
-			if (parsed.values.length > 0) {
+			if (parsed.values.length > 0 || !acceptsValues(parsed.key)) {
 				keyValues[parsed.key] = parsed.values;
 			} else {
 				currKey = parsed.key;
-				mode = "values";
 			}
 		} else if (matchesShortArg && !matchesStdinMarker && !isNegatedValue) {
 			flushKey();
 			for (const c of arg.slice(1)) {
 				const key = `-${c}`;
 				keyValues[key] = [];
-				currKey = key;
-				mode = "values";
+				currKey = acceptsValues(key) ? key : undefined;
 			}
-		} else if (mode === "root") {
-			inputPaths.push(arg);
-		} else if (mode === "values") {
+		} else if (currKey) {
 			currValues.push(arg);
+		} else {
+			inputPaths.push(arg);
 		}
 	}
 
