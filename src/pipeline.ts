@@ -1,5 +1,5 @@
 import type { OptionsNormalized } from "./optionUtils.ts";
-import { createAbbreviateMonthsTransform } from "./transforms/abbreviateMonths.ts";
+import { createFormatMonthsTransform } from "./transforms/abbreviateMonths.ts";
 import { createAlignValuesTransform } from "./transforms/alignValues.ts";
 import { createBlankLinesTransform } from "./transforms/blankLines.ts";
 import { createDropAllCapsTransform } from "./transforms/dropAllCaps.ts";
@@ -58,7 +58,7 @@ export function generateTransformPipeline(
 ): Transform[] {
 	const pipeline: Transform[] = [];
 	if (options.months) {
-		pipeline.push(createAbbreviateMonthsTransform());
+		pipeline.push(createFormatMonthsTransform(options.months === "numeric"));
 	}
 	if (options.dropAllCaps) {
 		pipeline.push(createDropAllCapsTransform());

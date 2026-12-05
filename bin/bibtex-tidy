@@ -1869,7 +1869,8 @@ var manPage = [
   "      become 1998.",
   "      ",
   "  --months",
-  "      Convert all months to three letter abbreviations (jan, feb, etc).",
+  "      Convert months to three-letter abbreviations (jan, feb, etc.) with --months,",
+  "      or to integers from 1 to 12 with --months=numeric.",
   "      ",
   "  --space",
   "      Indent all fields with the specified number of spaces. Ignored if tab is set.",
@@ -2986,13 +2987,16 @@ var optionDefinitions = [
   },
   {
     key: "months",
-    cli: { "--months": true },
-    toCLI: (val) => val ? "--months" : void 0,
-    title: "Abbreviate months",
+    cli: { "--months": (args) => args[0] === "numeric" ? "numeric" : true },
+    toCLI: (val) => {
+      if (val === "numeric") return "--months=numeric";
+      return val ? "--months" : void 0;
+    },
+    title: "Format months",
     description: [
-      "Convert all months to three letter abbreviations (jan, feb, etc)."
+      "Convert months to three-letter abbreviations (jan, feb, etc.) with --months, or to integers from 1 to 12 with --months=numeric."
     ],
-    type: "boolean",
+    type: "boolean | 'numeric'",
     defaultValue: false
   },
   {
@@ -3449,29 +3453,27 @@ var monthAliases = {
   nov: ["11", "nov", "november"],
   dec: ["12", "dec", "december"]
 };
-function createAbbreviateMonthsTransform() {
+function createFormatMonthsTransform(numeric) {
   const months = new Map(
     Object.entries(monthAliases).flatMap(
-      ([abbr, aliases]) => aliases.map((alias) => [alias, abbr])
+      ([abbr, aliases]) => aliases.map((alias) => [alias, numeric ? aliases[0] : abbr])
     )
   );
   const visit2 = (node, ctx) => {
-    var _a;
-    if (((_a = closestAncestor(ctx, "field")) == null ? void 0 : _a.name.toLowerCase()) !== "month") {
+    const field = closestAncestor(ctx, "field");
+    if ((field == null ? void 0 : field.name.toLowerCase()) !== "month" || numeric && field.value.values.length !== 1) {
       return [node];
     }
-    const abbr = abbreviateMonth(renderValueNode(node), months);
-    return [abbr ? new LiteralNode(abbr) : node];
+    const month = months.get(renderValueNode(node).toLowerCase());
+    return [month ? new LiteralNode(month) : node];
   };
   return {
-    name: "abbreviate-months",
+    name: "format-months",
+    dependencies: numeric ? ["enclose-braces", "prefer-curly"] : void 0,
     apply: (ast) => ({
       ast: walkAst(ast, { literal: visit2, braced: visit2, quoted: visit2 })
     })
   };
-}
-function abbreviateMonth(month, months) {
-  return months.get(month.toLowerCase());
 }
 
 // src/transforms/alignValues.ts
@@ -7113,7 +7115,7 @@ function generateTransformPipeline(options) {
   var _a;
   const pipeline = [];
   if (options.months) {
-    pipeline.push(createAbbreviateMonthsTransform());
+    pipeline.push(createFormatMonthsTransform(options.months === "numeric"));
   }
   if (options.dropAllCaps) {
     pipeline.push(createDropAllCapsTransform());

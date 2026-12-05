@@ -55,6 +55,9 @@ async function testWeb(page: Page, input: string, options_: Options = {}) {
 	await setCheckbox(page, "curly", !!options.curly);
 	await setCheckbox(page, "numeric", !!options.numeric);
 	await setCheckbox(page, "months", !!options.months);
+	if (options.months === "numeric") {
+		await setRadio(page, "month-numeric");
+	}
 	await setCheckbox(
 		page,
 		"stripEnclosingBraces",
