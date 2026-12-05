@@ -24,3 +24,45 @@ expected: |
     month         = {aug},
     publisher     = {Elsevier}
   }
+---
+title: "#533 curly preserves string references"
+options:
+  curly: true
+input: |
+  @string{tqc = "ACM Transactions on Quantum Computing"}
+  @article{example,
+    author = {Jane Doe},
+    title = "Example",
+    journal = tqc,
+    year = 2026,
+  }
+expected: |
+  @string{tqc = "ACM Transactions on Quantum Computing"}
+  @article{example,
+    author        = {Jane Doe},
+    title         = {Example},
+    journal       = tqc,
+    year          = {2026}
+  }
+---
+title: "#533 curly preserves external references and concatenated references"
+options:
+  curly: true
+input: |
+  @string{alias = TQC}
+  @article{example,
+    journal = TQC # " Supplement " # 2,
+    publisher = external_publisher,
+    month = custom_month,
+    volume = 0,
+    number = 007,
+  }
+expected: |
+  @string{alias = TQC}
+  @article{example,
+    journal       = TQC # { Supplement } # {2},
+    publisher     = external_publisher,
+    month         = custom_month,
+    volume        = {0},
+    number        = {007}
+  }

@@ -15,6 +15,9 @@ import { monthAliases } from "./abbreviateMonths.ts";
 
 export function createPreferCurlyTransform(): Transform {
 	const visit = (child: QuotedNode | LiteralNode, ctx: AstContext) => {
+		if (isNodeType(child, "literal") && !/^[0-9]+$/.test(child.value)) {
+			return [child];
+		}
 		const field = closestAncestor(ctx, "field");
 		if (
 			field?.name.toLowerCase() === "month" &&

@@ -211,3 +211,7 @@ Providing multiple input files will only work in `--modify`/`-m` mode.
 - Preserve input filenames following CLI flags that do not take values, including noninteractive invocations (#531, fixes #489 and #495).
 - Load compatibility polyfills when importing the JavaScript API, fixing support for older Node versions (#529).
 - Preserve existing LaTeX commands and math expressions when using `escape: "new"`.
+
+## v1.16.1
+
+- Preserve BibTeX string references when using `--curly`, including references in concatenated values (#533).
