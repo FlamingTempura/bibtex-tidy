@@ -78,4 +78,10 @@ onDestroy(() => {
 			margin: 12px;
 		}
 	}
+	@media (prefers-reduced-motion: reduce) {
+		#copy,
+		#copy .label {
+			transition: none;
+		}
+	}
 </style>

@@ -5,6 +5,7 @@ import "@testing-library/jest-dom/vitest";
 import { tick } from "svelte";
 import { tidy } from "../index.ts";
 import App from "./App.svelte";
+import * as urlOptions from "./urlOptions.ts";
 
 vi.mock("../index.ts", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("../index.ts")>();
@@ -70,4 +71,21 @@ describe("App tidy scheduling", () => {
 		expect(tidy).toHaveBeenCalledTimes(1);
 		expect(button).toBeEnabled();
 	});
+});
+
+it("stops handling URL changes after unmounting", async () => {
+	const parseOptions = vi.spyOn(urlOptions, "getOptionsFromSearch");
+	try {
+		const { unmount } = render(App);
+		parseOptions.mockClear();
+		await fireEvent(window, new PopStateEvent("popstate"));
+		expect(parseOptions).toHaveBeenCalledTimes(1);
+
+		unmount();
+		parseOptions.mockClear();
+		await fireEvent(window, new PopStateEvent("popstate"));
+		expect(parseOptions).not.toHaveBeenCalled();
+	} finally {
+		parseOptions.mockRestore();
+	}
 });

@@ -81,11 +81,9 @@ function getOptionsFromURL(): OptionsNormalized | undefined {
 		return;
 	}
 }
-
-window.addEventListener("popstate", () => {
-	options = getOptionsFromURL() ?? optionDefaults;
-});
 </script>
+
+<svelte:window onpopstate={() => { options = getOptionsFromURL() ?? optionDefaults; }} />
 
 <Editor value={bibtex} onchange={updateBibtex} errorLine={error?.line} />
 <Sidebar
@@ -177,11 +175,19 @@ window.addEventListener("popstate", () => {
 		line-height: 1.5em;
 		margin: 0;
 		height: 100vh;
+		height: 100dvh;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 400px;
 	}
 	:global(button) {
 		cursor: pointer;
+	}
+	:global(:where(button, input, textarea, select, a[href], summary):focus) {
+		outline: 2px solid var(--light-blue);
+		outline-offset: 2px;
+	}
+	:global(:where(button, input, textarea, select, a[href], summary):focus:not(:focus-visible)) {
+		outline: none;
 	}
 	:global(input[type='number']),
 	:global(textarea) {

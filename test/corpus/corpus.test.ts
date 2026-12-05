@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { glob, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tidy } from "../../bibtex-tidy.js";
 
@@ -14,19 +14,9 @@ function alphaNumOnly(str: string): string {
 	);
 }
 
-async function findBibFiles(dir: string): Promise<string[]> {
-	const entries = await readdir(dir, { withFileTypes: true });
-	const files = await Promise.all(
-		entries.map(async (entry) => {
-			const path = join(dir, entry.name);
-			if (entry.isDirectory()) return findBibFiles(path);
-			return path.endsWith(".bib") ? [path] : [];
-		}),
-	);
-	return files.flat().sort();
-}
-
-const files = await findBibFiles(CORPUS_DIR);
+const files = (await Array.fromAsync(glob("**/*.bib", { cwd: CORPUS_DIR })))
+	.map((file) => join(CORPUS_DIR, file))
+	.sort();
 
 describe("corpus", () => {
 	for (const file of files) {

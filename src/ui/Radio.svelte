@@ -27,7 +27,6 @@ let {
 <style>
 	input {
 		appearance: none;
-		-webkit-appearance: none;
 		background: transparent;
 		margin: 0;
 		border: 2px solid var(--light6);

@@ -135,6 +135,13 @@ const updateOptions = (next: OptionsNormalized): void => {
 		}
 	}
 
+	@media (prefers-reduced-motion: reduce) {
+		#sidebar .run #tidy[disabled]::after {
+			animation: none;
+			transform: scale(0.85);
+		}
+	}
+
 	@keyframes pulse {
 		0% {
 			transform: translateX(-80px) scale(0);
