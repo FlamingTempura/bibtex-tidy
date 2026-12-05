@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
 
@@ -46,9 +46,9 @@ jobs:
             	publisher    = {Dead Poet Society}
             }
         run: |
-          node - <<'NODE'
-          import { strict as assert } from 'node:assert';
+          node --input-type=module <<'NODE'
           import { chromium } from 'playwright';
+          import { expect } from 'playwright/test';
 
           const browser = await chromium.launch();
           const page = await browser.newPage();
@@ -56,10 +56,10 @@ jobs:
 
           const textbox = page.getByRole('textbox', { name: 'BibTeX Editor' });
           await page.getByRole('button', { name: 'Tidy' }).click();
-          await page.waitForTimeout(1000);
-
-          const output = await textbox.innerText();
-          assert.equal(output.trim(), process.env.EXPECTED.trim());
+          const expected = process.env.EXPECTED.replaceAll('\\t', '\t').trim();
+          await expect.poll(async () => (await textbox.innerText()).trim(), {
+            timeout: 10_000,
+          }).toBe(expected);
 
           await browser.close();
           NODE

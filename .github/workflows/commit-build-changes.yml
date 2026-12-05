@@ -3,29 +3,40 @@ name: Build PR
 on:
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.head_ref }}
+          persist-credentials: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
+          package-manager-cache: false
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build
         run: npm run build
 
-      - uses: stefanzweifel/git-auto-commit-action@v4
-        # Fork pull requests have a read-only token and cannot push build changes.
-        if: github.event.pull_request.head.repo.full_name == github.repository
+      - uses: stefanzweifel/git-auto-commit-action@v7
+        # Fork and Dependabot pull requests have a read-only token.
+        if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
         with:
           commit_message: Apply changes from build
+          file_pattern: README.md bibtex-tidy.0 bibtex-tidy.js bibtex-tidy.d.ts bin/bibtex-tidy docs src/__generated__

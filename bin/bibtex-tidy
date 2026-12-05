@@ -3469,7 +3469,7 @@ function createFormatMonthsTransform(numeric) {
   };
   return {
     name: "format-months",
-    dependencies: numeric ? ["enclose-braces", "prefer-curly"] : void 0,
+    dependencies: numeric ? ["prefer-curly"] : void 0,
     apply: (ast) => ({
       ast: walkAst(ast, { literal: visit2, braced: visit2, quoted: visit2 })
     })
@@ -7230,12 +7230,11 @@ var OPTIONS_WITH_SORTED_VALUES = [
   "--sort-fields",
   "--sort-properties"
 ];
-function parseCLIArguments(argv2, noTrailingInputPaths) {
+function parseCLIArguments(argv2, noTrailingInputPaths, acceptsValues = () => true) {
   let inputPaths = [];
   const keyValues = {};
   let currKey;
   let currValues = [];
-  let mode = "root";
   function flushKey() {
     if (!currKey) return;
     keyValues[currKey] = currValues;
@@ -7250,24 +7249,22 @@ function parseCLIArguments(argv2, noTrailingInputPaths) {
     if (matchesLongArg) {
       flushKey();
       const parsed = parseLongCLIOption(arg);
-      if (parsed.values.length > 0) {
+      if (parsed.values.length > 0 || !acceptsValues(parsed.key)) {
         keyValues[parsed.key] = parsed.values;
       } else {
         currKey = parsed.key;
-        mode = "values";
       }
     } else if (matchesShortArg && !matchesStdinMarker && !isNegatedValue) {
       flushKey();
       for (const c of arg.slice(1)) {
         const key = `-${c}`;
         keyValues[key] = [];
-        currKey = key;
-        mode = "values";
+        currKey = acceptsValues(key) ? key : void 0;
       }
-    } else if (mode === "root") {
-      inputPaths.push(arg);
-    } else if (mode === "values") {
+    } else if (currKey) {
       currValues.push(arg);
+    } else {
+      inputPaths.push(arg);
     }
   }
   if (inputPaths.length === 0 && !noTrailingInputPaths) {
@@ -7347,7 +7344,11 @@ for (const opt of optionDefinitions) {
   }
 }
 function argsToOptions(argv2, skipInputArgs) {
-  const { "": inputPaths, ...kvs } = parseCLIArguments(argv2, skipInputArgs);
+  const { "": inputPaths, ...kvs } = parseCLIArguments(
+    argv2,
+    skipInputArgs,
+    (key) => !cliOptions[key] || typeof cliOptions[key].value === "function"
+  );
   const options = {};
   const inputFiles = inputPaths != null ? inputPaths : [];
   const unknownArgs = [];

@@ -1,25 +1,32 @@
 name: Checks
 
 on:
-  # Triggers the workflow on push to any branch
   push:
-  # Pull request events but only for the master branch
   pull_request:
     branches: [master]
 
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   run-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: "26.x"
-          cache: "npm"
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
@@ -27,22 +34,26 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Typescript check
-        run: npx tsc --noEmit
+      - name: TypeScript check
+        run: npm run typecheck
 
       - name: Biome Linter
         run: npm run check
 
+      - name: Build
+        run: npm run build
+
       - name: Test
-        run: npm run test
+        run: npm test
 
       - name: Upload visual regression artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: visual-regression-artifacts
           path: test-results/ui-vr/
           if-no-files-found: ignore
+          retention-days: 7
 
   check-deployed-binary:
     runs-on: ubuntu-latest
