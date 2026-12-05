@@ -45,7 +45,7 @@ export function createFormatMonthsTransform(numeric: boolean): Transform {
 	};
 	return {
 		name: "format-months",
-		dependencies: numeric ? ["enclose-braces", "prefer-curly"] : undefined,
+		dependencies: numeric ? ["prefer-curly"] : undefined,
 		apply: (ast) => ({
 			ast: walkAst(ast, { literal: visit, braced: visit, quoted: visit }),
 		}),

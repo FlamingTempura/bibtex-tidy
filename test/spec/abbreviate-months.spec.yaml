@@ -172,3 +172,23 @@ expected: |
   @article{f,
     month         = 2
   }
+...
+title: convert month fields to numbers before enclosing braces
+options:
+  months: numeric
+  curly: true
+  enclosingBraces: [month]
+input: |
+  @article{a, month = {February}}
+  @article{b, month = "MaR"}
+  @article{c, month = dec}
+expected: |
+  @article{a,
+    month         = 2
+  }
+  @article{b,
+    month         = 3
+  }
+  @article{c,
+    month         = 12
+  }
