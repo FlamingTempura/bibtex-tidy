@@ -1,6 +1,6 @@
 import "../polyfills.ts";
 import assert from "node:assert";
-import { promises as fsp } from "node:fs"; // fs/promises not supported in node v12
+import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { argv, exit, versions } from "node:process";
 import { manPage } from "../__generated__/manPage.ts";
 import type { BibTeXTidyOptions } from "../__generated__/optionsType.ts";
@@ -8,13 +8,10 @@ import { version } from "../__generated__/version.ts";
 import { type BibTeXTidyResult, tidy } from "../index.ts";
 import { argsToOptions } from "./argsToOptions.ts";
 
-const { readFile, writeFile, copyFile } = fsp;
-
 const nodeVer = Number(versions.node.split(".")[0]);
 
-// Node v12 needed for Object.entries.
-if (nodeVer < 12) {
-	console.error("bibtex-tidy requires Node.js v12.0.0 or later");
+if (nodeVer < 22) {
+	console.error("bibtex-tidy requires Node.js v22.0.0 or later");
 	exit(1);
 }
 

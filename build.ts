@@ -31,56 +31,18 @@ const BUILD_PATH = join(SRC_PATH, "__generated__");
 const WEB_PATH = "docs";
 const CLI_BIN = env.BIBTEX_TIDY_BIN ?? join("bin", "bibtex-tidy");
 
-/**
- * Required runtime features (N/A for features that are only used in the web bundle):
- *
- * ----------------------------------------------------------
- *                            Chrome  Edge  Safari  FF  Node
- * ----------------------------------------------------------
- * Summary/details element      12     79     6     49   N/A
- * CSS variables                49     16     10    36   N/A
- * Flexbox                      21     12     6.1   28   N/A
- * WOFF2                        35     14     10    39   N/A
- * HTML main                    26     12     7     21   N/A
- * CSS appearance: none         4      12     3.1   2    N/A
- * Template literals            41     13     9.1   34   4
- * let/const                    41     12     10    44   4
- * for of                       38     12     7     13   6
- * Spread operator              46     12     8     16   8
- * Default arguments            49     14     10    15   6
- * Destructuring                49     14     8     41   6
- * async function (svelte 5)    55     15     11    52   N/A
- * Proxy (svelte 5)             49     12     10    18   N/A
- * URLSearchParams              49     17     10.1  44   N/A
- * async generators (svelte)    63     79     12    57   N/A
- * ----------------------------------------------------------
- * Min supported                63     79     12    57   8
- * ----------------------------------------------------------
- *
- *
- * Features that are polyfilled/downlevelled:
- * ----------------------------------------------------------
- *                            Chrome  Edge  Safari  FF  Node
- * ----------------------------------------------------------
- * array.flatMap                69     79     12    62   11    polyfilled by core-js
- * Object.fromEntries           73     79     12.1  63   12    polyfilled by core-js
- * string.trimEnd               66     79     61    61   10    polyfilled by core-js
- * map.getOrInsert              145    145    26.2  144  26    polyfilled by core-js
- * Nullish coalescing           80     80     13.1  72   14    downlevel by esbuild
- * Optional chaining            80     80     13.1  74   14    downlevel by esbuild
- * :where (svelte 5)            88     88     14    78   N/A   custom transform
- * nested css                   120    120    17.2  117  N/A   compiled by svelte
- */
-// TODO: test on browserstack
-
+// https://svelte.dev/docs/svelte/browser-support
 const BROWSER_TARGETS: string[] = [
-	"chrome63",
-	"edge79",
-	"safari12",
-	"firefox57",
+	"chrome96",
+	"edge96",
+	"safari15.2",
+	"ios15.2",
+	"firefox94",
+	"opera82",
 ];
 
-const NODE_TARGET = "node12";
+// Earliest LTS version
+const NODE_TARGET = "node22";
 
 const banner: string[] = [
 	`bibtex-tidy v${version}`,
@@ -101,17 +63,12 @@ const webBuildOptions: BuildOptions = {
 	banner: { js: jsBanner.join("\n") },
 	bundle: true,
 	entryPoints: ["./src/ui/index.ts"],
-	keepNames: true,
 	loader: { ".woff2": "file" },
 	minify: true,
 	// esbuild replaces the extension, e.g. js for css
 	outfile: join(WEB_PATH, "bundle.js"),
 	platform: "browser",
 	plugins: [sveltePlugin({ preprocess: sveltePreprocess() })],
-	supported: {
-		// esbuild falsely identifies these as not supported for the target browsers
-		destructuring: true,
-	},
 	target: BROWSER_TARGETS,
 };
 
@@ -123,6 +80,7 @@ const jsLibBuildOptions: BuildOptions = {
 	outfile: "bibtex-tidy.js",
 	platform: "node",
 	write: true,
+	target: [NODE_TARGET],
 	format: "esm",
 };
 
@@ -139,23 +97,11 @@ const cliBuildOptions: BuildOptions = {
 };
 
 async function generateOptionTypes() {
-	const { outputFiles } = await build({
-		entryPoints: [join(SRC_PATH, "optionDefinitions.ts")],
-		write: false,
-		format: "esm",
-		target: ["esnext"],
-	});
-	const outputFile = outputFiles[0];
-	if (!outputFile) throw new Error("Error building options definitions");
-	const bundle = new TextDecoder().decode(outputFile.contents);
-	// biome-ignore lint/security/noGlobalEval: Bundle creates an export which eval doesn't know what to do with. Assign to var instead.
-	const options = eval(`${bundle.replace(/^export/m, "const res = ")}; res`);
-
 	const ts: string[] = [];
 
 	ts.push(...jsBanner);
 	ts.push("export type BibTeXTidyOptions = {");
-	for (const opt of options.optionDefinitions) {
+	for (const opt of optionDefinitions) {
 		ts.push("\t/**");
 		ts.push(`\t * ${opt.title}`);
 		if (opt.description) {
@@ -312,11 +258,25 @@ async function buildTypeDeclarations() {
 	console.time("Type declarations");
 	await using tmp = await mkdtempDisposable("bibtex-tidy-");
 
-	spawnSync(
+	const compilation = spawnSync(
 		"tsc",
-		["--declaration", "--emitDeclarationOnly", "--outDir", tmp.path],
+		[
+			"--declaration",
+			"--emitDeclarationOnly",
+			"--noEmit",
+			"false",
+			"--noEmitOnError",
+			"--outDir",
+			tmp.path,
+		],
 		{ stdio: "inherit" },
 	);
+	if (compilation.error) throw compilation.error;
+	if (compilation.status !== 0) {
+		throw new Error(
+			`TypeScript declaration compilation failed (${compilation.signal ?? compilation.status})`,
+		);
+	}
 
 	const result = Extractor.invoke(
 		ExtractorConfig.prepare({
@@ -355,18 +315,13 @@ async function buildCLI() {
 async function buildWebBundle() {
 	console.time("Web bundle built");
 	await build(webBuildOptions);
-	// https://svelte.dev/docs/svelte/v5-migration-guide#Other-breaking-changes-Scoped-CSS-uses-:where()
-	const cssFile = join(WEB_PATH, "bundle.css");
-	await writeFile(
-		cssFile,
-		(await readFile(cssFile, "utf8")).replaceAll(/:where\((.+?)\)/g, "$1"),
-	);
 	console.timeEnd("Web bundle built");
 }
 
 async function serveWeb() {
 	const ctx = await context({
 		...webBuildOptions,
+		keepNames: true,
 		sourcemap: true,
 		write: false,
 		plugins: [sveltePlugin({ preprocess: sveltePreprocess() })],

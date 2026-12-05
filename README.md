@@ -5,6 +5,7 @@ Tidy bibtex files. [Try it out](https://flamingtempura.github.io/bibtex-tidy/).
 ![Screen Recording 2020-10-23 at 16 25 26(1)](https://user-images.githubusercontent.com/1085434/97023051-dcbcf180-154c-11eb-9185-6f6de7c2fc68.gif)
 
 There are several ways you can use bibtex-tidy:
+
 * [In your browser](https://flamingtempura.github.io/bibtex-tidy/)
 * [CLI](#sec-cli)
 * [As a pre-commit-hook](#sec-precommit)
@@ -58,7 +59,7 @@ After `bibtex-tidy references.bib`:
 
 ## CLI
 
-Requires node v12 or later.
+Requires Node.js v22 or later.
 
 ```sh
 npm install -g bibtex-tidy
@@ -288,4 +289,4 @@ repos:
 The web application can be deployed locally using the provided Docker configuration:
 
 1. Build and start the container: `docker compose -f docker/docker-compose.yml up`
-2. Visit the web application at http://localhost:8080 and do your BibTeX work
+2. Visit the web application at <http://localhost:8080> and do your BibTeX work

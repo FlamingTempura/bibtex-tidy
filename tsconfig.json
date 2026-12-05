@@ -10,8 +10,9 @@
 		"noUncheckedIndexedAccess": true,
 		"verbatimModuleSyntax": true,
 		"allowImportingTsExtensions": true,
+		"noEmit": true,
 		"lib": ["ESNext", "DOM", "DOM.Iterable"],
-		"target": "ES2018",
+		"target": "ES2022",
 		"types": ["node", "vitest/globals", "@testing-library/jest-dom"]
 	},
 	"include": ["src/**/*", "test/**/*", "build.ts"]

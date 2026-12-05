@@ -195,6 +195,22 @@ describe("UI E2E specs", () => {
 		await browser?.close();
 	});
 
+	test("tidies when browser APIs need polyfills", async () => {
+		if (!browser) throw new Error("Browser was not started");
+		const page = await browser.newPage();
+		try {
+			await page.addInitScript(() => {
+				Reflect.deleteProperty(Array.prototype, "at");
+				Reflect.deleteProperty(Map.prototype, "getOrInsert");
+				Reflect.deleteProperty(WeakMap.prototype, "getOrInsert");
+			});
+			const result = await testWeb(page, "@book{x,title={Example}}");
+			expect(result.bibtex).toBe("@book{x,\n  title         = {Example}\n}\n");
+		} finally {
+			await page.close();
+		}
+	});
+
 	for (const { filename, specs } of specFiles) {
 		for (const [index, spec] of specs.entries()) {
 			test(`${filename} document ${index + 1}: ${spec.title}`, async () => {

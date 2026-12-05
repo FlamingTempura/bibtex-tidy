@@ -1207,535 +1207,156 @@ var require_export = __commonJS({
   }
 });
 
-// node_modules/core-js/internals/is-array.js
-var require_is_array = __commonJS({
-  "node_modules/core-js/internals/is-array.js"(exports, module) {
+// node_modules/core-js/internals/object-keys.js
+var require_object_keys = __commonJS({
+  "node_modules/core-js/internals/object-keys.js"(exports, module) {
     "use strict";
-    var classof = require_classof_raw();
-    module.exports = Array.isArray || /* @__PURE__ */ __name(function isArray(argument) {
-      return classof(argument) === "Array";
-    }, "isArray");
+    var internalObjectKeys = require_object_keys_internal();
+    var enumBugKeys = require_enum_bug_keys();
+    module.exports = Object.keys || /* @__PURE__ */ __name(function keys(O) {
+      return internalObjectKeys(O, enumBugKeys);
+    }, "keys");
   }
 });
 
-// node_modules/core-js/internals/does-not-exceed-safe-integer.js
-var require_does_not_exceed_safe_integer = __commonJS({
-  "node_modules/core-js/internals/does-not-exceed-safe-integer.js"(exports, module) {
-    "use strict";
-    var $TypeError = TypeError;
-    var MAX_SAFE_INTEGER = 9007199254740991;
-    module.exports = function(it) {
-      if (it > MAX_SAFE_INTEGER) throw new $TypeError("Maximum allowed index exceeded");
-      return it;
-    };
-  }
-});
-
-// node_modules/core-js/internals/function-uncurry-this-clause.js
-var require_function_uncurry_this_clause = __commonJS({
-  "node_modules/core-js/internals/function-uncurry-this-clause.js"(exports, module) {
-    "use strict";
-    var classofRaw = require_classof_raw();
-    var uncurryThis = require_function_uncurry_this();
-    module.exports = function(fn) {
-      if (classofRaw(fn) === "Function") return uncurryThis(fn);
-    };
-  }
-});
-
-// node_modules/core-js/internals/function-bind-context.js
-var require_function_bind_context = __commonJS({
-  "node_modules/core-js/internals/function-bind-context.js"(exports, module) {
-    "use strict";
-    var uncurryThis = require_function_uncurry_this_clause();
-    var aCallable = require_a_callable();
-    var NATIVE_BIND = require_function_bind_native();
-    var bind = uncurryThis(uncurryThis.bind);
-    module.exports = function(fn, that) {
-      aCallable(fn);
-      return that === void 0 ? fn : NATIVE_BIND ? bind(fn, that) : function() {
-        return fn.apply(that, arguments);
-      };
-    };
-  }
-});
-
-// node_modules/core-js/internals/create-property.js
-var require_create_property = __commonJS({
-  "node_modules/core-js/internals/create-property.js"(exports, module) {
+// node_modules/core-js/internals/object-define-properties.js
+var require_object_define_properties = __commonJS({
+  "node_modules/core-js/internals/object-define-properties.js"(exports) {
     "use strict";
     var DESCRIPTORS = require_descriptors();
+    var V8_PROTOTYPE_DEFINE_BUG = require_v8_prototype_define_bug();
     var definePropertyModule = require_object_define_property();
-    var createPropertyDescriptor = require_create_property_descriptor();
-    module.exports = function(object, key, value) {
-      if (DESCRIPTORS) definePropertyModule.f(object, key, createPropertyDescriptor(0, value));
-      else object[key] = value;
-    };
+    var anObject = require_an_object();
+    var toIndexedObject = require_to_indexed_object();
+    var objectKeys = require_object_keys();
+    exports.f = DESCRIPTORS && !V8_PROTOTYPE_DEFINE_BUG ? Object.defineProperties : /* @__PURE__ */ __name(function defineProperties(O, Properties) {
+      anObject(O);
+      var props = toIndexedObject(Properties);
+      var keys = objectKeys(Properties);
+      var length = keys.length;
+      var index = 0;
+      var key;
+      while (length > index) definePropertyModule.f(O, key = keys[index++], props[key]);
+      return O;
+    }, "defineProperties");
   }
 });
 
-// node_modules/core-js/internals/flatten-into-array.js
-var require_flatten_into_array = __commonJS({
-  "node_modules/core-js/internals/flatten-into-array.js"(exports, module) {
+// node_modules/core-js/internals/html.js
+var require_html = __commonJS({
+  "node_modules/core-js/internals/html.js"(exports, module) {
     "use strict";
-    var isArray = require_is_array();
-    var lengthOfArrayLike = require_length_of_array_like();
-    var doesNotExceedSafeInteger = require_does_not_exceed_safe_integer();
-    var bind = require_function_bind_context();
-    var createProperty = require_create_property();
-    var flattenIntoArray = /* @__PURE__ */ __name(function(target, original, source, sourceLen, start, depth, mapper, thisArg) {
-      var targetIndex = start;
-      var sourceIndex = 0;
-      var mapFn = mapper ? bind(mapper, thisArg) : false;
-      var element, elementLen;
-      while (sourceIndex < sourceLen) {
-        if (sourceIndex in source) {
-          element = mapFn ? mapFn(source[sourceIndex], sourceIndex, original) : source[sourceIndex];
-          if (depth > 0 && isArray(element)) {
-            elementLen = lengthOfArrayLike(element);
-            targetIndex = flattenIntoArray(target, original, element, elementLen, targetIndex, depth - 1) - 1;
-          } else {
-            doesNotExceedSafeInteger(targetIndex + 1);
-            createProperty(target, targetIndex, element);
-          }
-          targetIndex++;
-        }
-        sourceIndex++;
-      }
-      return targetIndex;
-    }, "flattenIntoArray");
-    module.exports = flattenIntoArray;
-  }
-});
-
-// node_modules/core-js/internals/to-string-tag-support.js
-var require_to_string_tag_support = __commonJS({
-  "node_modules/core-js/internals/to-string-tag-support.js"(exports, module) {
-    "use strict";
-    var wellKnownSymbol = require_well_known_symbol();
-    var TO_STRING_TAG = wellKnownSymbol("toStringTag");
-    var test = {};
-    test[TO_STRING_TAG] = "z";
-    module.exports = String(test) === "[object z]";
-  }
-});
-
-// node_modules/core-js/internals/classof.js
-var require_classof = __commonJS({
-  "node_modules/core-js/internals/classof.js"(exports, module) {
-    "use strict";
-    var TO_STRING_TAG_SUPPORT = require_to_string_tag_support();
-    var isCallable = require_is_callable();
-    var classofRaw = require_classof_raw();
-    var wellKnownSymbol = require_well_known_symbol();
-    var TO_STRING_TAG = wellKnownSymbol("toStringTag");
-    var $Object = Object;
-    var CORRECT_ARGUMENTS = classofRaw(/* @__PURE__ */ (function() {
-      return arguments;
-    })()) === "Arguments";
-    var tryGet = /* @__PURE__ */ __name(function(it, key) {
-      try {
-        return it[key];
-      } catch (error) {
-      }
-    }, "tryGet");
-    module.exports = TO_STRING_TAG_SUPPORT ? classofRaw : function(it) {
-      var O, tag, result;
-      return it === void 0 ? "Undefined" : it === null ? "Null" : typeof (tag = tryGet(O = $Object(it), TO_STRING_TAG)) == "string" ? tag : CORRECT_ARGUMENTS ? classofRaw(O) : (result = classofRaw(O)) === "Object" && isCallable(O.callee) ? "Arguments" : result;
-    };
-  }
-});
-
-// node_modules/core-js/internals/is-constructor.js
-var require_is_constructor = __commonJS({
-  "node_modules/core-js/internals/is-constructor.js"(exports, module) {
-    "use strict";
-    var uncurryThis = require_function_uncurry_this();
-    var fails = require_fails();
-    var isCallable = require_is_callable();
-    var classof = require_classof();
     var getBuiltIn = require_get_built_in();
-    var inspectSource = require_inspect_source();
-    var noop = /* @__PURE__ */ __name(function() {
-    }, "noop");
-    var construct = getBuiltIn("Reflect", "construct");
-    var constructorRegExp = /^\s*(?:class|function)\b/;
-    var exec = uncurryThis(constructorRegExp.exec);
-    var INCORRECT_TO_STRING = !constructorRegExp.test(noop);
-    var isConstructorModern = /* @__PURE__ */ __name(function isConstructor(argument) {
-      if (!isCallable(argument)) return false;
-      try {
-        construct(noop, [], argument);
-        return true;
-      } catch (error) {
-        return false;
-      }
-    }, "isConstructor");
-    var isConstructorLegacy = /* @__PURE__ */ __name(function isConstructor(argument) {
-      if (!isCallable(argument)) return false;
-      switch (classof(argument)) {
-        case "AsyncFunction":
-        case "GeneratorFunction":
-        case "AsyncGeneratorFunction":
-          return false;
-      }
-      try {
-        return INCORRECT_TO_STRING || !!exec(constructorRegExp, inspectSource(argument));
-      } catch (error) {
-        return true;
-      }
-    }, "isConstructor");
-    isConstructorLegacy.sham = true;
-    module.exports = !construct || fails(function() {
-      var called;
-      return isConstructorModern(isConstructorModern.call) || !isConstructorModern(Object) || !isConstructorModern(function() {
-        called = true;
-      }) || called;
-    }) ? isConstructorLegacy : isConstructorModern;
+    module.exports = getBuiltIn("document", "documentElement");
   }
 });
 
-// node_modules/core-js/internals/array-species-constructor.js
-var require_array_species_constructor = __commonJS({
-  "node_modules/core-js/internals/array-species-constructor.js"(exports, module) {
+// node_modules/core-js/internals/object-create.js
+var require_object_create = __commonJS({
+  "node_modules/core-js/internals/object-create.js"(exports, module) {
     "use strict";
-    var isArray = require_is_array();
-    var isConstructor = require_is_constructor();
-    var isObject = require_is_object();
+    var anObject = require_an_object();
+    var definePropertiesModule = require_object_define_properties();
+    var enumBugKeys = require_enum_bug_keys();
+    var hiddenKeys = require_hidden_keys();
+    var html = require_html();
+    var documentCreateElement = require_document_create_element();
+    var sharedKey = require_shared_key();
+    var GT = ">";
+    var LT = "<";
+    var PROTOTYPE = "prototype";
+    var SCRIPT = "script";
+    var IE_PROTO = sharedKey("IE_PROTO");
+    var EmptyConstructor = /* @__PURE__ */ __name(function() {
+    }, "EmptyConstructor");
+    var scriptTag = /* @__PURE__ */ __name(function(content) {
+      return LT + SCRIPT + GT + content + LT + "/" + SCRIPT + GT;
+    }, "scriptTag");
+    var NullProtoObjectViaActiveX = /* @__PURE__ */ __name(function(activeXDocument2) {
+      activeXDocument2.write(scriptTag(""));
+      activeXDocument2.close();
+      var temp = activeXDocument2.parentWindow.Object;
+      activeXDocument2 = null;
+      return temp;
+    }, "NullProtoObjectViaActiveX");
+    var NullProtoObjectViaIFrame = /* @__PURE__ */ __name(function() {
+      var iframe = documentCreateElement("iframe");
+      var JS = "java" + SCRIPT + ":";
+      var iframeDocument;
+      iframe.style.display = "none";
+      html.appendChild(iframe);
+      iframe.src = String(JS);
+      iframeDocument = iframe.contentWindow.document;
+      iframeDocument.open();
+      iframeDocument.write(scriptTag("document.F=Object"));
+      iframeDocument.close();
+      return iframeDocument.F;
+    }, "NullProtoObjectViaIFrame");
+    var activeXDocument;
+    var NullProtoObject = /* @__PURE__ */ __name(function() {
+      try {
+        activeXDocument = new ActiveXObject("htmlfile");
+      } catch (error) {
+      }
+      NullProtoObject = typeof document != "undefined" ? document.domain && activeXDocument ? NullProtoObjectViaActiveX(activeXDocument) : NullProtoObjectViaIFrame() : NullProtoObjectViaActiveX(activeXDocument);
+      var length = enumBugKeys.length;
+      while (length--) delete NullProtoObject[PROTOTYPE][enumBugKeys[length]];
+      return NullProtoObject();
+    }, "NullProtoObject");
+    hiddenKeys[IE_PROTO] = true;
+    module.exports = Object.create || /* @__PURE__ */ __name(function create(O, Properties) {
+      var result;
+      if (O !== null) {
+        EmptyConstructor[PROTOTYPE] = anObject(O);
+        result = new EmptyConstructor();
+        EmptyConstructor[PROTOTYPE] = null;
+        result[IE_PROTO] = O;
+      } else result = NullProtoObject();
+      return Properties === void 0 ? result : definePropertiesModule.f(result, Properties);
+    }, "create");
+  }
+});
+
+// node_modules/core-js/internals/add-to-unscopables.js
+var require_add_to_unscopables = __commonJS({
+  "node_modules/core-js/internals/add-to-unscopables.js"(exports, module) {
+    "use strict";
     var wellKnownSymbol = require_well_known_symbol();
-    var SPECIES = wellKnownSymbol("species");
-    var $Array = Array;
-    module.exports = function(originalArray) {
-      var C;
-      if (isArray(originalArray)) {
-        C = originalArray.constructor;
-        if (isConstructor(C) && (C === $Array || isArray(C.prototype))) C = void 0;
-        else if (isObject(C)) {
-          C = C[SPECIES];
-          if (C === null) C = void 0;
-        }
-      }
-      return C === void 0 ? $Array : C;
+    var create = require_object_create();
+    var defineProperty = require_object_define_property().f;
+    var UNSCOPABLES = wellKnownSymbol("unscopables");
+    var ArrayPrototype = Array.prototype;
+    if (ArrayPrototype[UNSCOPABLES] === void 0) {
+      defineProperty(ArrayPrototype, UNSCOPABLES, {
+        configurable: true,
+        value: create(null)
+      });
+    }
+    module.exports = function(key) {
+      ArrayPrototype[UNSCOPABLES][key] = true;
     };
   }
 });
 
-// node_modules/core-js/internals/array-species-create.js
-var require_array_species_create = __commonJS({
-  "node_modules/core-js/internals/array-species-create.js"(exports, module) {
-    "use strict";
-    var arraySpeciesConstructor = require_array_species_constructor();
-    module.exports = function(originalArray, length) {
-      return new (arraySpeciesConstructor(originalArray))(length === 0 ? 0 : length);
-    };
-  }
-});
-
-// node_modules/core-js/modules/es.array.flat-map.js
-var require_es_array_flat_map = __commonJS({
-  "node_modules/core-js/modules/es.array.flat-map.js"() {
+// node_modules/core-js/modules/es.array.at.js
+var require_es_array_at = __commonJS({
+  "node_modules/core-js/modules/es.array.at.js"() {
     "use strict";
     var $ = require_export();
-    var flattenIntoArray = require_flatten_into_array();
-    var aCallable = require_a_callable();
     var toObject = require_to_object();
     var lengthOfArrayLike = require_length_of_array_like();
-    var arraySpeciesCreate = require_array_species_create();
+    var toIntegerOrInfinity = require_to_integer_or_infinity();
+    var addToUnscopables = require_add_to_unscopables();
     $({ target: "Array", proto: true }, {
-      flatMap: /* @__PURE__ */ __name(function flatMap(callbackfn) {
+      at: /* @__PURE__ */ __name(function at(index) {
         var O = toObject(this);
-        var sourceLen = lengthOfArrayLike(O);
-        var A;
-        aCallable(callbackfn);
-        A = arraySpeciesCreate(O, 0);
-        flattenIntoArray(A, O, O, sourceLen, 0, 1, callbackfn, arguments.length > 1 ? arguments[1] : void 0);
-        return A;
-      }, "flatMap")
+        var len = lengthOfArrayLike(O);
+        var relativeIndex = toIntegerOrInfinity(index);
+        var k = relativeIndex >= 0 ? relativeIndex : len + relativeIndex;
+        return k < 0 || k >= len ? void 0 : O[k];
+      }, "at")
     });
-  }
-});
-
-// node_modules/core-js/internals/iterators.js
-var require_iterators = __commonJS({
-  "node_modules/core-js/internals/iterators.js"(exports, module) {
-    "use strict";
-    module.exports = Object.create ? /* @__PURE__ */ Object.create(null) : {};
-  }
-});
-
-// node_modules/core-js/internals/is-array-iterator-method.js
-var require_is_array_iterator_method = __commonJS({
-  "node_modules/core-js/internals/is-array-iterator-method.js"(exports, module) {
-    "use strict";
-    var wellKnownSymbol = require_well_known_symbol();
-    var Iterators = require_iterators();
-    var ITERATOR = wellKnownSymbol("iterator");
-    var ArrayPrototype = Array.prototype;
-    module.exports = function(it) {
-      return it !== void 0 && (Iterators.Array === it || ArrayPrototype[ITERATOR] === it);
-    };
-  }
-});
-
-// node_modules/core-js/internals/get-iterator-method-internal.js
-var require_get_iterator_method_internal = __commonJS({
-  "node_modules/core-js/internals/get-iterator-method-internal.js"(exports, module) {
-    "use strict";
-    var classof = require_classof_raw();
-    var isNullOrUndefined = require_is_null_or_undefined();
-    var getMethod = require_get_method();
-    var wellKnownSymbol = require_well_known_symbol();
-    var ITERATOR = wellKnownSymbol("iterator");
-    var ArrayPrototype = Array.prototype;
-    module.exports = function(it) {
-      if (!isNullOrUndefined(it)) return getMethod(it, ITERATOR) || getMethod(it, "@@iterator") || (classof(it) === "Arguments" ? ArrayPrototype[ITERATOR] : void 0);
-    };
-  }
-});
-
-// node_modules/core-js/internals/get-iterator-internal.js
-var require_get_iterator_internal = __commonJS({
-  "node_modules/core-js/internals/get-iterator-internal.js"(exports, module) {
-    "use strict";
-    var call = require_function_call();
-    var isCallable = require_is_callable();
-    var anObject = require_an_object();
-    var tryToString = require_try_to_string();
-    var getIteratorMethod = require_get_iterator_method_internal();
-    var $TypeError = TypeError;
-    module.exports = function(argument, usingIterator) {
-      var iteratorMethod = arguments.length < 2 ? getIteratorMethod(argument) : usingIterator;
-      if (isCallable(iteratorMethod)) return anObject(call(iteratorMethod, argument));
-      throw new $TypeError(tryToString(argument) + " is not iterable");
-    };
-  }
-});
-
-// node_modules/core-js/internals/iterator-close.js
-var require_iterator_close = __commonJS({
-  "node_modules/core-js/internals/iterator-close.js"(exports, module) {
-    "use strict";
-    var call = require_function_call();
-    var anObject = require_an_object();
-    var getMethod = require_get_method();
-    module.exports = function(iterator, kind, value) {
-      var innerResult, innerError;
-      anObject(iterator);
-      try {
-        innerResult = getMethod(iterator, "return");
-        if (!innerResult) {
-          if (kind === "throw") throw value;
-          return value;
-        }
-        innerResult = call(innerResult, iterator);
-      } catch (error) {
-        innerError = true;
-        innerResult = error;
-      }
-      if (kind === "throw") throw value;
-      if (innerError) throw innerResult;
-      anObject(innerResult);
-      return value;
-    };
-  }
-});
-
-// node_modules/core-js/internals/iterate.js
-var require_iterate = __commonJS({
-  "node_modules/core-js/internals/iterate.js"(exports, module) {
-    "use strict";
-    var bind = require_function_bind_context();
-    var call = require_function_call();
-    var anObject = require_an_object();
-    var tryToString = require_try_to_string();
-    var isArrayIteratorMethod = require_is_array_iterator_method();
-    var lengthOfArrayLike = require_length_of_array_like();
-    var isPrototypeOf = require_object_is_prototype_of();
-    var getIterator = require_get_iterator_internal();
-    var getIteratorMethod = require_get_iterator_method_internal();
-    var iteratorClose = require_iterator_close();
-    var $TypeError = TypeError;
-    var Result = /* @__PURE__ */ __name(function(stopped, result) {
-      this.stopped = stopped;
-      this.result = result;
-    }, "Result");
-    var ResultPrototype = Result.prototype;
-    module.exports = function(iterable, unboundFunction, options) {
-      var that = options && options.that;
-      var AS_ENTRIES = !!(options && options.AS_ENTRIES);
-      var IS_RECORD = !!(options && options.IS_RECORD);
-      var IS_ITERATOR = !!(options && options.IS_ITERATOR);
-      var INTERRUPTED = !!(options && options.INTERRUPTED);
-      var fn = bind(unboundFunction, that);
-      var iterator, iterFn, index, length, result, next, step;
-      var stop = /* @__PURE__ */ __name(function(condition) {
-        var $iterator = iterator;
-        iterator = void 0;
-        if ($iterator) iteratorClose($iterator, "normal");
-        return new Result(true, condition);
-      }, "stop");
-      var callFn = /* @__PURE__ */ __name(function(value2) {
-        if (AS_ENTRIES) {
-          anObject(value2);
-          return INTERRUPTED ? fn(value2[0], value2[1], stop) : fn(value2[0], value2[1]);
-        }
-        return INTERRUPTED ? fn(value2, stop) : fn(value2);
-      }, "callFn");
-      if (IS_RECORD) {
-        iterator = iterable.iterator;
-      } else if (IS_ITERATOR) {
-        iterator = iterable;
-      } else {
-        iterFn = getIteratorMethod(iterable);
-        if (!iterFn) throw new $TypeError(tryToString(iterable) + " is not iterable");
-        if (isArrayIteratorMethod(iterFn)) {
-          for (index = 0, length = lengthOfArrayLike(iterable); length > index; index++) {
-            result = callFn(iterable[index]);
-            if (result && isPrototypeOf(ResultPrototype, result)) return result;
-          }
-          return new Result(false);
-        }
-        iterator = getIterator(iterable, iterFn);
-      }
-      next = IS_RECORD ? iterable.next : iterator.next;
-      while (!(step = call(next, iterator)).done) {
-        var value = step.value;
-        try {
-          result = callFn(value);
-        } catch (error) {
-          if (iterator) iteratorClose(iterator, "throw", error);
-          else throw error;
-        }
-        if (typeof result == "object" && result && isPrototypeOf(ResultPrototype, result)) return result;
-      }
-      return new Result(false);
-    };
-  }
-});
-
-// node_modules/core-js/modules/es.object.from-entries.js
-var require_es_object_from_entries = __commonJS({
-  "node_modules/core-js/modules/es.object.from-entries.js"() {
-    "use strict";
-    var $ = require_export();
-    var iterate = require_iterate();
-    var createProperty = require_create_property();
-    $({ target: "Object", stat: true }, {
-      fromEntries: /* @__PURE__ */ __name(function fromEntries(iterable) {
-        var obj = {};
-        iterate(iterable, function(k, v) {
-          createProperty(obj, k, v);
-        }, { AS_ENTRIES: true });
-        return obj;
-      }, "fromEntries")
-    });
-  }
-});
-
-// node_modules/core-js/internals/to-string.js
-var require_to_string = __commonJS({
-  "node_modules/core-js/internals/to-string.js"(exports, module) {
-    "use strict";
-    var classof = require_classof();
-    var $String = String;
-    module.exports = function(argument) {
-      if (classof(argument) === "Symbol") throw new TypeError("Cannot convert a Symbol value to a string");
-      return $String(argument);
-    };
-  }
-});
-
-// node_modules/core-js/internals/whitespaces.js
-var require_whitespaces = __commonJS({
-  "node_modules/core-js/internals/whitespaces.js"(exports, module) {
-    "use strict";
-    module.exports = "	\n\v\f\r \xA0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A\u202F\u205F\u3000\u2028\u2029\uFEFF";
-  }
-});
-
-// node_modules/core-js/internals/string-trim.js
-var require_string_trim = __commonJS({
-  "node_modules/core-js/internals/string-trim.js"(exports, module) {
-    "use strict";
-    var uncurryThis = require_function_uncurry_this();
-    var requireObjectCoercible = require_require_object_coercible();
-    var toString = require_to_string();
-    var whitespaces = require_whitespaces();
-    var replace = uncurryThis("".replace);
-    var ltrim = RegExp("^[" + whitespaces + "]+");
-    var rtrim = RegExp("(^|[^" + whitespaces + "])[" + whitespaces + "]+$");
-    var createMethod = /* @__PURE__ */ __name(function(TYPE) {
-      return function($this) {
-        var string = toString(requireObjectCoercible($this));
-        if (TYPE & 1) string = replace(string, ltrim, "");
-        if (TYPE & 2) string = replace(string, rtrim, "$1");
-        return string;
-      };
-    }, "createMethod");
-    module.exports = {
-      // `String.prototype.{ trimLeft, trimStart }` methods
-      // https://tc39.es/ecma262/#sec-string.prototype.trimstart
-      start: createMethod(1),
-      // `String.prototype.{ trimRight, trimEnd }` methods
-      // https://tc39.es/ecma262/#sec-string.prototype.trimend
-      end: createMethod(2),
-      // `String.prototype.trim` method
-      // https://tc39.es/ecma262/#sec-string.prototype.trim
-      trim: createMethod(3)
-    };
-  }
-});
-
-// node_modules/core-js/internals/string-trim-forced.js
-var require_string_trim_forced = __commonJS({
-  "node_modules/core-js/internals/string-trim-forced.js"(exports, module) {
-    "use strict";
-    var PROPER_FUNCTION_NAME = require_function_name().PROPER;
-    var fails = require_fails();
-    var whitespaces = require_whitespaces();
-    var non = "\u200B\x85\u180E";
-    module.exports = function(METHOD_NAME) {
-      return fails(function() {
-        return !!whitespaces[METHOD_NAME]() || non[METHOD_NAME]() !== non || PROPER_FUNCTION_NAME && whitespaces[METHOD_NAME].name !== METHOD_NAME;
-      });
-    };
-  }
-});
-
-// node_modules/core-js/internals/string-trim-end.js
-var require_string_trim_end = __commonJS({
-  "node_modules/core-js/internals/string-trim-end.js"(exports, module) {
-    "use strict";
-    var $trimEnd = require_string_trim().end;
-    var forcedStringTrimMethod = require_string_trim_forced();
-    module.exports = forcedStringTrimMethod("trimEnd") ? /* @__PURE__ */ __name(function trimEnd() {
-      return $trimEnd(this);
-    }, "trimEnd") : "".trimEnd;
-  }
-});
-
-// node_modules/core-js/modules/es.string.trim-right.js
-var require_es_string_trim_right = __commonJS({
-  "node_modules/core-js/modules/es.string.trim-right.js"() {
-    "use strict";
-    var $ = require_export();
-    var trimEnd = require_string_trim_end();
-    $({ target: "String", proto: true, name: "trimEnd", forced: "".trimRight !== trimEnd }, {
-      trimRight: trimEnd
-    });
-  }
-});
-
-// node_modules/core-js/modules/es.string.trim-end.js
-var require_es_string_trim_end = __commonJS({
-  "node_modules/core-js/modules/es.string.trim-end.js"() {
-    "use strict";
-    require_es_string_trim_right();
-    var $ = require_export();
-    var trimEnd = require_string_trim_end();
-    $({ target: "String", proto: true, name: "trimEnd", forced: "".trimEnd !== trimEnd }, {
-      trimEnd
-    });
+    addToUnscopables("at");
   }
 });
 
@@ -1815,9 +1436,7 @@ var require_es_weak_map_get_or_insert = __commonJS({
 });
 
 // src/polyfills.ts
-var import_es_array = __toESM(require_es_array_flat_map(), 1);
-var import_es_object = __toESM(require_es_object_from_entries(), 1);
-var import_es_string = __toESM(require_es_string_trim_end(), 1);
+var import_es_array = __toESM(require_es_array_at(), 1);
 var import_es_map = __toESM(require_es_map_get_or_insert(), 1);
 var import_es_weak_map = __toESM(require_es_weak_map_get_or_insert(), 1);
 
@@ -1837,54 +1456,60 @@ var BaseNode = class {
 
 // src/parsers/latexParser.ts
 var BlockNode = class extends BaseNode {
-  constructor(kind, children = []) {
-    super();
-    this.type = "latexBlock";
-    this.kind = kind;
-    this.children = children;
-  }
   static {
     __name(this, "BlockNode");
+  }
+  type = "latexBlock";
+  kind;
+  children;
+  constructor(kind, children = []) {
+    super();
+    this.kind = kind;
+    this.children = children;
   }
   renderAsText() {
     return this.children.map((child) => child.renderAsText()).join("");
   }
 };
 var TextNode = class extends BaseNode {
-  constructor(text = "") {
-    super();
-    this.type = "latexText";
-    this.text = text;
-  }
   static {
     __name(this, "TextNode");
+  }
+  type = "latexText";
+  text;
+  constructor(text = "") {
+    super();
+    this.text = text;
   }
   renderAsText() {
     return this.text.replace(/"/g, "");
   }
 };
 var MathNode = class extends BaseNode {
-  constructor(text = "") {
-    super();
-    this.type = "latexMath";
-    this.text = text;
-  }
   static {
     __name(this, "MathNode");
+  }
+  type = "latexMath";
+  text;
+  constructor(text = "") {
+    super();
+    this.text = text;
   }
   renderAsText() {
     return this.text;
   }
 };
 var CommandNode = class extends BaseNode {
-  constructor(command = "", args = []) {
-    super();
-    this.type = "latexCommand";
-    this.command = command;
-    this.args = args;
-  }
   static {
     __name(this, "CommandNode");
+  }
+  type = "latexCommand";
+  command;
+  args;
+  constructor(command = "", args = []) {
+    super();
+    this.command = command;
+    this.args = args;
   }
   renderAsText() {
     return this.args.map((arg) => arg.renderAsText()).join("");
@@ -2045,142 +1670,169 @@ __name(flattenLaTeX, "flattenLaTeX");
 
 // src/parsers/bibtexParser.ts
 var RootNode = class extends BaseNode {
-  constructor(children = []) {
-    super();
-    this.type = "root";
-    this.children = children;
-  }
   static {
     __name(this, "RootNode");
   }
+  type = "root";
+  children;
+  constructor(children = []) {
+    super();
+    this.children = children;
+  }
 };
 var TextNode2 = class extends BaseNode {
-  constructor(text, whitespacePrefix) {
-    super();
-    this.type = "text";
-    this.text = text;
-    this.whitespacePrefix = whitespacePrefix;
-  }
   static {
     __name(this, "TextNode");
   }
-};
-var BlockNode2 = class extends BaseNode {
-  constructor(whitespacePrefix) {
+  type = "text";
+  text;
+  whitespacePrefix;
+  constructor(text, whitespacePrefix) {
     super();
-    this.type = "block";
-    this.command = "";
+    this.text = text;
     this.whitespacePrefix = whitespacePrefix;
   }
+};
+var BlockNode2 = class extends BaseNode {
   static {
     __name(this, "BlockNode");
   }
+  type = "block";
+  command = "";
+  block;
+  whitespacePrefix;
+  constructor(whitespacePrefix) {
+    super();
+    this.whitespacePrefix = whitespacePrefix;
+  }
 };
 var CommentNode = class extends BaseNode {
-  constructor(raw, braces, parens) {
-    super();
-    this.type = "comment";
-    this.raw = raw;
-    this.braces = braces;
-    this.parens = parens;
-  }
   static {
     __name(this, "CommentNode");
   }
-};
-var PreambleNode = class extends BaseNode {
+  type = "comment";
+  raw;
+  braces;
+  parens;
   constructor(raw, braces, parens) {
     super();
-    this.type = "preamble";
     this.raw = raw;
     this.braces = braces;
     this.parens = parens;
   }
+};
+var PreambleNode = class extends BaseNode {
   static {
     __name(this, "PreambleNode");
   }
-};
-var StringNode = class extends BaseNode {
+  type = "preamble";
+  raw;
+  braces;
+  parens;
   constructor(raw, braces, parens) {
     super();
-    this.type = "string";
     this.raw = raw;
     this.braces = braces;
     this.parens = parens;
   }
+};
+var StringNode = class extends BaseNode {
   static {
     __name(this, "StringNode");
   }
+  type = "string";
+  raw;
+  braces;
+  parens;
+  constructor(raw, braces, parens) {
+    super();
+    this.raw = raw;
+    this.braces = braces;
+    this.parens = parens;
+  }
 };
 var EntryNode = class extends BaseNode {
-  constructor(wrapType) {
-    super();
-    this.type = "entry";
-    this.wrapType = wrapType;
-    this.fields = [];
-  }
   static {
     __name(this, "EntryNode");
   }
+  type = "entry";
+  key;
+  keyEnded;
+  fields;
+  wrapType;
+  constructor(wrapType) {
+    super();
+    this.wrapType = wrapType;
+    this.fields = [];
+  }
 };
 var FieldNode = class extends BaseNode {
+  static {
+    __name(this, "FieldNode");
+  }
+  type = "field";
+  /** Each value is concatenated */
+  value;
+  hasComma = false;
+  // not filled in during parsing
+  name;
+  whitespacePrefix;
   constructor(name = "", whitespacePrefix = "") {
     super();
-    this.type = "field";
-    this.hasComma = false;
     this.name = name;
     this.whitespacePrefix = whitespacePrefix;
     this.value = new ConcatNode();
   }
-  static {
-    __name(this, "FieldNode");
-  }
 };
 var ConcatNode = class extends BaseNode {
-  // not filled in during parsing
-  constructor() {
-    super();
-    this.type = "concat";
-    this.canConsumeValue = true;
-    this.whitespacePrefix = "";
-    this.values = [];
-  }
   static {
     __name(this, "ConcatNode");
   }
+  type = "concat";
+  values;
+  canConsumeValue = true;
+  whitespacePrefix = "";
+  // not filled in during parsing
+  constructor() {
+    super();
+    this.values = [];
+  }
 };
 var LiteralNode = class extends BaseNode {
-  constructor(value) {
-    super();
-    this.type = "literal";
-    this.value = value;
-  }
   static {
     __name(this, "LiteralNode");
   }
+  type = "literal";
+  value;
+  constructor(value) {
+    super();
+    this.value = value;
+  }
 };
 var BracedNode = class extends BaseNode {
-  constructor() {
-    super();
-    this.type = "braced";
-    /** Used to count opening and closing braces */
-    this.depth = 0;
-    this.latexAst = parseLaTeX("");
-  }
   static {
     __name(this, "BracedNode");
   }
-};
-var QuotedNode = class extends BaseNode {
+  type = "braced";
+  latexAst;
+  /** Used to count opening and closing braces */
+  depth = 0;
   constructor() {
     super();
-    this.type = "quoted";
-    /** Used to count opening and closing braces */
-    this.depth = 0;
     this.latexAst = parseLaTeX("");
   }
+};
+var QuotedNode = class extends BaseNode {
   static {
     __name(this, "QuotedNode");
+  }
+  type = "quoted";
+  latexAst;
+  /** Used to count opening and closing braces */
+  depth = 0;
+  constructor() {
+    super();
+    this.latexAst = parseLaTeX("");
   }
 };
 function isNodeType(node, ...types) {
@@ -2502,6 +2154,11 @@ var BibTeXSyntaxError = class extends Error {
   static {
     __name(this, "BibTeXSyntaxError");
   }
+  char;
+  pos;
+  line;
+  column;
+  hint;
   constructor(input, node, pos, line, column, hint) {
     super(
       `Line ${line}:${column}: Syntax Error in ${node.type} (${hint})
