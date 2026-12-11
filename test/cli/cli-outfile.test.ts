@@ -1,6 +1,5 @@
-import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { BIN_PATH, tmpfile } from "../support/cli.ts";
+import { runCli, tmpfile } from "../support/cli.ts";
 
 const input = `@article{a,
     number={1},
@@ -16,14 +15,14 @@ const output = `@article{a,
 test("CLI should output to specified file", async () => {
 	const infile = await tmpfile(input);
 	const outfile = await tmpfile("");
-	spawnSync(BIN_PATH, [infile, "--output", outfile], { encoding: "utf8" });
+	runCli([infile, "--output", outfile], { encoding: "utf8" });
 	expect(await readFile(infile, "utf8")).toBe(input);
 	expect(await readFile(outfile, "utf8")).toBe(output);
 });
 
 test("CLI should output to specified file (from stdin)", async () => {
 	const outfile = await tmpfile("");
-	spawnSync(BIN_PATH, ["--output", outfile], {
+	runCli(["--output", outfile], {
 		input,
 		encoding: "utf8",
 	});
@@ -32,7 +31,7 @@ test("CLI should output to specified file (from stdin)", async () => {
 
 test("CLI should output unsupported escape warnings when writing to a file", async () => {
 	const outfile = await tmpfile("");
-	const proc = spawnSync(BIN_PATH, ["--escape=new", "--output", outfile], {
+	const proc = runCli(["--escape=new", "--output", outfile], {
 		input: "@misc{q, author={↳}}",
 		encoding: "utf8",
 	});

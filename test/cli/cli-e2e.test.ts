@@ -1,10 +1,8 @@
 import { spawn } from "node:child_process";
-import { join } from "node:path";
 import { optionsToCLIArgs } from "../../src/optionsToCLIArgs.ts";
 import type { CLIOptions } from "../../src/optionUtils.ts";
+import { BIN_PATH } from "../support/cli.ts";
 import { loadSpecFiles } from "../support/spec-loader.ts";
-
-const BIN_PATH = join("bin", "bibtex-tidy");
 
 type CLIResult = {
 	output: string;
@@ -17,10 +15,14 @@ async function testCLI(
 ): Promise<CLIResult> {
 	const result = await new Promise<{ stdout: string; stderr: string }>(
 		(resolve, reject) => {
-			const proc = spawn(BIN_PATH, optionsToCLIArgs(options), {
-				timeout: 100_000,
-				stdio: "pipe",
-			});
+			const proc = spawn(
+				process.execPath,
+				[BIN_PATH, ...optionsToCLIArgs(options)],
+				{
+					timeout: 100_000,
+					stdio: "pipe",
+				},
+			);
 			proc.stdin.write(input);
 			proc.stdin.end();
 

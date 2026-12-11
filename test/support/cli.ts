@@ -1,3 +1,7 @@
+import {
+	type SpawnSyncOptionsWithStringEncoding,
+	spawnSync,
+} from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
@@ -10,6 +14,13 @@ export const BIN_PATH =
 	join(import.meta.dirname, "..", "..", "bin", "bibtex-tidy");
 
 mkdirSync(TMP_DIR, { recursive: true });
+
+export function runCli(
+	args: readonly string[],
+	options: SpawnSyncOptionsWithStringEncoding,
+) {
+	return spawnSync(process.execPath, [BIN_PATH, ...args], options);
+}
 
 export async function tmpfile(
 	bibtex: string,
