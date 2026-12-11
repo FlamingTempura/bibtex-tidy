@@ -5,7 +5,7 @@ export type CLIOptions = BibTeXTidyOptions;
 
 export type Options = Omit<
 	BibTeXTidyOptions,
-	"help" | "version" | "quiet" | "backup"
+	"help" | "version" | "quiet" | "backup" | "check"
 >;
 
 export type MergeStrategy = Exclude<

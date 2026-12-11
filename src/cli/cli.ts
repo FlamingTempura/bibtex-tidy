@@ -38,6 +38,16 @@ async function start(): Promise<void> {
 		exit(0);
 	}
 
+	if (
+		!options.help &&
+		options.check &&
+		(options.modify || Object.hasOwn(options, "outputPath") || options.backup)
+	) {
+		console.error(
+			"--check cannot be combined with --modify, --output, or --backup",
+		);
+		exit(1);
+	}
 	if (options.help || (inputFiles.length === 0 && !hasStdin)) {
 		console.log(manPage.join("\n"));
 		exit(0);
@@ -51,9 +61,7 @@ async function start(): Promise<void> {
 		setSilent(true);
 	}
 
-	if (inputFiles.length === 0) {
-		await tidyStdIn(options);
-	} else if (deprecatedStdInFlag) {
+	if (deprecatedStdInFlag) {
 		console.error(
 			'Interpreting "-" as stdin. NOTICE: as of v1.10.0 "-" can be omitted and will be invalid in v2. Stdin is read when no input file is specified.',
 		);
@@ -62,11 +70,32 @@ async function start(): Promise<void> {
 			console.error('Input files cannot be specified with "-"');
 			process.exit(1);
 		}
+	}
 
+	const useStdin = inputFiles.length === 0 || deprecatedStdInFlag;
+	if (options.check) {
+		if (useStdin) {
+			checkFormatting(await text(process.stdin), "stdin", options);
+		} else {
+			for (const path of inputFiles) {
+				checkFormatting(await readFile(path, "utf8"), path, options);
+			}
+		}
+	} else if (useStdin) {
 		await tidyStdIn(options);
 	} else {
 		await tidyInputFiles(inputFiles, options);
 	}
+}
+
+function checkFormatting(
+	input: string,
+	label: string,
+	options: BibTeXTidyOptions,
+) {
+	if (tidy(input, options).bibtex === input) return;
+	if (!options.quiet) console.error(`${label}: needs formatting`);
+	process.exitCode = 1;
 }
 
 async function tidyStdIn(options: BibTeXTidyOptions) {
