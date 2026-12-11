@@ -31,6 +31,12 @@ declare type BibTeXTidyOptions = {
      */
     modify?: boolean;
     /**
+     * Check formatting
+     *
+     * Exit with status 1 if any input would change when tidied. Check mode never writes files and cannot be combined with --modify, --output, or --backup.
+     */
+    check?: boolean;
+    /**
      * Remove fields
      *
      * Remove specified fields from bibliography entries.
@@ -240,7 +246,7 @@ export declare type BibTeXTidyResult = {
 
 declare type DuplicateRule = Exclude<BibTeXTidyOptions["duplicates"], boolean | undefined>[number];
 
-declare type Options = Omit<BibTeXTidyOptions, "help" | "version" | "quiet" | "backup">;
+declare type Options = Omit<BibTeXTidyOptions, "help" | "version" | "quiet" | "backup" | "check">;
 
 export declare function tidy(input: string, options_?: Options): BibTeXTidyResult;
 

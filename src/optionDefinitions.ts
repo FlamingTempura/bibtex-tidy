@@ -92,6 +92,15 @@ export const optionDefinitions = [
 		defaultValue: true, // TODO: In v2, switch this to false
 	},
 	{
+		key: "check",
+		cli: { "--check": true },
+		title: "Check formatting",
+		description: [
+			"Exit with status 1 if any input would change when tidied. Check mode never writes files and cannot be combined with --modify, --output, or --backup.",
+		],
+		type: "boolean",
+	},
+	{
 		key: "omit",
 		cli: {
 			"--omit": (args) => {

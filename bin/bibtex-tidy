@@ -1703,6 +1703,10 @@ var manPage = [
   "      default but will be disabled by default in v2. For v1, use --no-modify to",
   "      output to stdout instead of overwriting the input files.",
   "      ",
+  "  --check",
+  "      Exit with status 1 if any input would change when tidied. Check mode never",
+  "      writes files and cannot be combined with --modify, --output, or --backup.",
+  "      ",
   "  --omit",
   "      Remove specified fields from bibliography entries.",
   "      ",
@@ -2823,6 +2827,15 @@ var optionDefinitions = [
     type: "boolean",
     defaultValue: true
     // TODO: In v2, switch this to false
+  },
+  {
+    key: "check",
+    cli: { "--check": true },
+    title: "Check formatting",
+    description: [
+      "Exit with status 1 if any input would change when tidied. Check mode never writes files and cannot be combined with --modify, --output, or --backup."
+    ],
+    type: "boolean"
   },
   {
     key: "omit",
@@ -7245,6 +7258,12 @@ async function start() {
     console.log(`v${version}`);
     exit(0);
   }
+  if (!options.help && options.check && (options.modify || Object.hasOwn(options, "outputPath") || options.backup)) {
+    console.error(
+      "--check cannot be combined with --modify, --output, or --backup"
+    );
+    exit(1);
+  }
   if (options.help || inputFiles.length === 0 && !hasStdin) {
     console.log(manPage.join("\n"));
     exit(0);
@@ -7254,9 +7273,7 @@ async function start() {
   if (options.quiet || outputToStdout) {
     setSilent(true);
   }
-  if (inputFiles.length === 0) {
-    await tidyStdIn(options);
-  } else if (deprecatedStdInFlag) {
+  if (deprecatedStdInFlag) {
     console.error(
       'Interpreting "-" as stdin. NOTICE: as of v1.10.0 "-" can be omitted and will be invalid in v2. Stdin is read when no input file is specified.'
     );
@@ -7264,10 +7281,26 @@ async function start() {
       console.error('Input files cannot be specified with "-"');
       process.exit(1);
     }
+  }
+  const useStdin = inputFiles.length === 0 || deprecatedStdInFlag;
+  if (options.check) {
+    if (useStdin) {
+      checkFormatting(await text(process.stdin), "stdin", options);
+    } else {
+      for (const path of inputFiles) {
+        checkFormatting(await readFile(path, "utf8"), path, options);
+      }
+    }
+  } else if (useStdin) {
     await tidyStdIn(options);
   } else {
     await tidyInputFiles(inputFiles, options);
   }
+}
+function checkFormatting(input, label, options) {
+  if (tidy(input, options).bibtex === input) return;
+  if (!options.quiet) console.error(`${label}: needs formatting`);
+  process.exitCode = 1;
 }
 async function tidyStdIn(options) {
   if (options.modify) {
