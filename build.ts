@@ -8,7 +8,8 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { env } from "node:process";
+import { env, execPath } from "node:process";
+import { fileURLToPath } from "node:url";
 import { Extractor, ExtractorConfig } from "@microsoft/api-extractor";
 import { type BuildOptions, build, context } from "esbuild";
 import sveltePlugin from "esbuild-svelte";
@@ -259,9 +260,11 @@ async function buildTypeDeclarations() {
 	console.time("Type declarations");
 	await using tmp = await mkdtempDisposable("bibtex-tidy-");
 
+	const tscPath = fileURLToPath(import.meta.resolve("typescript/bin/tsc"));
 	const compilation = spawnSync(
-		"tsc",
+		execPath,
 		[
+			tscPath,
 			"--declaration",
 			"--emitDeclarationOnly",
 			"--noEmit",
