@@ -8,9 +8,24 @@ let { options }: { options: OptionsNormalized } = $props();
 let args = $derived(
 	optionsToCLIArgs(options).map((arg) => {
 		const eqIndex = arg.indexOf("=");
-		return eqIndex === -1
-			? { key: arg }
-			: { key: arg.slice(0, eqIndex), val: arg.slice(eqIndex + 1) };
+		if (eqIndex === -1) return { key: arg };
+
+		const key = arg.slice(0, eqIndex);
+		const val = arg.slice(eqIndex + 1);
+		return {
+			key,
+			val:
+				key === "--omit" && val.includes("[")
+					? val
+							.split(",")
+							.map((selector) =>
+								selector.includes("[")
+									? `'${selector.replaceAll("'", "'\\''")}'`
+									: selector,
+							)
+							.join(",")
+					: val,
+		};
 	}),
 );
 </script>
