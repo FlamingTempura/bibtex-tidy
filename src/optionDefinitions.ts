@@ -107,8 +107,10 @@ export const optionDefinitions = [
 				? `--omit=${val.join(",")}`
 				: undefined,
 		title: "Remove fields",
-		description: ["Remove specified fields from bibliography entries."],
-		examples: ["--omit=id,name"],
+		description: [
+			"Remove specified fields from bibliography entries. Use field[entry-type] to remove a field from just that entry type.",
+		],
+		examples: ["--omit=id,name", "--omit='eprint[article]',year"],
 		type: "string[]",
 		defaultValue: [],
 	},

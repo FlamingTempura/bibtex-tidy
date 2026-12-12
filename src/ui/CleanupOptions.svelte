@@ -50,7 +50,7 @@ const getOmit = (checked: boolean, v: string): string[] | undefined => {
 			value={omitValue}
 			oninput={(v) => updateOptions({ omit: getOmit(omitChecked, v) })}
 		/>
-		<p>Space delimited, e.g: <code>id type publisher author</code></p>
+		<p>Separate fields with spaces. Use <code>eprint[article]</code> to omit a field only from articles.</p>
 	</Option>
 
 	<Option

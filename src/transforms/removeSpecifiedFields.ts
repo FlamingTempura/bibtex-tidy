@@ -1,16 +1,33 @@
 import { walkAst } from "../ast.ts";
+import { isNodeType } from "../parsers/bibtexParser.ts";
 import type { Transform } from "../types.ts";
 
 export function createRemoveSpecifiedFieldsTransform(
 	omit: string[],
 ): Transform {
-	const set = new Set(omit.map((f) => f.toLocaleLowerCase()));
+	const selectors = new Set(
+		omit.map((selector) => selector.toLocaleLowerCase()),
+	);
 	return {
 		name: "remove-specified-fields",
 		apply: (ast) => ({
 			ast: walkAst(ast, {
-				field: (field) =>
-					set.has(field.name.toLocaleLowerCase()) ? [] : [field],
+				block: (node) => {
+					const entry = node.block;
+					if (!isNodeType(entry, "entry")) return [node];
+
+					const entryType = node.command.toLocaleLowerCase();
+					const fields = entry.fields.filter((field) => {
+						const name = field.name.toLocaleLowerCase();
+						return (
+							!selectors.has(name) && !selectors.has(`${name}[${entryType}]`)
+						);
+					});
+
+					return fields.length === entry.fields.length
+						? [node]
+						: [node.with({ block: entry.with({ fields }) })];
+				},
 			}),
 		}),
 	};
