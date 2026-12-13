@@ -14,6 +14,7 @@ import { createLimitAuthorsTransform } from "./transforms/limitAuthors.ts";
 import { createLowercaseEntryTypeTransform } from "./transforms/lowercaseEntryType.ts";
 import { createLowercaseFieldsTransform } from "./transforms/lowercaseFields.ts";
 import { createMergeEntriesTransform } from "./transforms/mergeEntries.ts";
+import { createNormalizeAuthorSeparatorsTransform } from "./transforms/normalizeAuthorSeparators.ts";
 import { createPreferCurlyTransform } from "./transforms/preferCurly.ts";
 import { createPreferNumericTransform } from "./transforms/preferNumeric.ts";
 import { createRemoveBracesTransform } from "./transforms/removeBraces.ts";
@@ -74,6 +75,9 @@ export function generateTransformPipeline(
 	pipeline.push(createFormatPageRangeTransform());
 	if (options.generateKeys) {
 		pipeline.push(createGenerateKeysTransform(options.generateKeys));
+	}
+	if (options.normalizeAuthorSeparators) {
+		pipeline.push(createNormalizeAuthorSeparatorsTransform());
 	}
 	if (options.maxAuthors) {
 		pipeline.push(createLimitAuthorsTransform(options.maxAuthors));

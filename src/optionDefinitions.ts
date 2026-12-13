@@ -478,6 +478,19 @@ export const optionDefinitions = [
 		defaultValue: undefined,
 	},
 	{
+		key: "normalizeAuthorSeparators",
+		cli: {
+			"--normalize-author-separators": true,
+			"--no-normalize-author-separators": false,
+		},
+		toCLI: (val) => (val ? "--normalize-author-separators" : undefined),
+		title: "Lowercase author separators",
+		description: [
+			"Normalize AND and other capitalizations of and between authors. Braced names retain their text.",
+		],
+		type: "boolean",
+	},
+	{
 		key: "maxAuthors",
 		cli: { "--max-authors": (args) => Number(args[0]) },
 		toCLI: (val) => (val ? `--max-authors=${val}` : undefined),

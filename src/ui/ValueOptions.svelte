@@ -252,4 +252,10 @@ const splitFields = (checked: boolean, value: string): string[] | undefined =>
 		</label>
 		<p>Author lists longer than this will be truncated to "and others".</p>
 	</Option>
+
+	<Option
+		option="normalizeAuthorSeparators"
+		checked={options.normalizeAuthorSeparators ?? false}
+		onchange={(v) => updateOptions({ normalizeAuthorSeparators: v })}
+	/>
 </Collapsible>
