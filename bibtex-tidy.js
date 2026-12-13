@@ -2919,13 +2919,21 @@ var optionDefinitions = [
   },
   {
     key: "dropAllCaps",
-    cli: { "--drop-all-caps": true },
-    toCLI: /* @__PURE__ */ __name((val) => val ? "--drop-all-caps" : void 0, "toCLI"),
+    cli: {
+      "--drop-all-caps": true,
+      "--drop-all-caps-fields": /* @__PURE__ */ __name((args) => args, "--drop-all-caps-fields")
+    },
+    toCLI: /* @__PURE__ */ __name((val) => {
+      if (Array.isArray(val) && val.length > 0) {
+        return `--drop-all-caps-fields=${val.join(",")}`;
+      }
+      return val === true ? "--drop-all-caps" : void 0;
+    }, "toCLI"),
     title: "Drop all caps",
     description: [
-      "Where values are all caps, make them title case. For example, {JOURNAL OF TEA} will become {Journal of Tea}. Roman numerals will be left unchanged."
+      "Where values are all caps, make them title case. For example, {JOURNAL OF TEA} will become {Journal of Tea}. Roman numerals will be left unchanged. Use --drop-all-caps-fields=title,booktitle to limit the conversion to specific fields."
     ],
-    type: "boolean",
+    type: "boolean | string[]",
     defaultValue: false
   },
   {
@@ -3291,11 +3299,12 @@ function renderFieldValue(field) {
 __name(renderFieldValue, "renderFieldValue");
 
 // src/transforms/dropAllCaps.ts
-function createDropAllCapsTransform() {
+function createDropAllCapsTransform(fields) {
+  const includedFields = fields && new Set(fields.map((name) => name.toLowerCase()));
   const visit2 = /* @__PURE__ */ __name((node, ctx) => {
     const field = closestAncestor(ctx, "field");
     return [
-      field && !renderFieldValue(field).match(/[a-z]/) ? replaceValueNodeText(node, titleCase(renderValueNode(node))) : node
+      field && (!includedFields || includedFields.has(field.name.toLowerCase())) && !renderFieldValue(field).match(/[a-z]/) ? replaceValueNodeText(node, titleCase(renderValueNode(node))) : node
     ];
   }, "visit");
   return {
@@ -6918,7 +6927,11 @@ function generateTransformPipeline(options) {
     pipeline.push(createFormatMonthsTransform(options.months === "numeric"));
   }
   if (options.dropAllCaps) {
-    pipeline.push(createDropAllCapsTransform());
+    pipeline.push(
+      createDropAllCapsTransform(
+        Array.isArray(options.dropAllCaps) ? options.dropAllCaps : void 0
+      )
+    );
   }
   if (options.encodeUrls) {
     pipeline.push(createEncodeUrlsTransform());

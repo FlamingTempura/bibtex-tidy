@@ -19,7 +19,10 @@ let curly = $derived(options.curly ?? false);
 let stripEnclosingBraces = $derived(options.stripEnclosingBraces ?? false);
 let numeric = $derived(options.numeric ?? false);
 let months = $derived(Boolean(options.months));
-let dropAllCaps = $derived(options.dropAllCaps ?? false);
+let dropAllCaps = $derived(Boolean(options.dropAllCaps));
+let dropAllCapsFields = $derived(
+	Array.isArray(options.dropAllCaps) ? options.dropAllCaps.join(" ") : "",
+);
 let transformSpecialCharactersEnabled = $derived(
 	(options.escape !== undefined && options.escape !== false) ||
 		(options.unescape ?? false),
@@ -165,7 +168,19 @@ const splitFields = (checked: boolean, value: string): string[] | undefined =>
 		option="dropAllCaps"
 		checked={dropAllCaps}
 		onchange={(v) => updateOptions({ dropAllCaps: v })}
-	/>
+	>
+		<label>
+			Fields to convert (optional)
+			<TextAreaInput
+				name="dropAllCapsFields"
+				placeholder="All fields"
+				spellcheck="false"
+				value={dropAllCapsFields}
+				oninput={(v) =>
+					updateOptions({ dropAllCaps: splitFields(true, v) ?? true })}
+			/>
+		</label>
+	</Option>
 
 	<Option
 		option="escape"

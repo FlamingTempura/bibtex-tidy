@@ -65,6 +65,9 @@ async function testWeb(page: Page, input: string, options_: Options = {}) {
 		!!options.stripEnclosingBraces,
 	);
 	await setCheckbox(page, "dropAllCaps", !!options.dropAllCaps);
+	if (Array.isArray(options.dropAllCaps)) {
+		await setValue(page, "dropAllCapsFields", options.dropAllCaps.join(" "));
+	}
 	await setCheckbox(
 		page,
 		"transformSpecialCharacters",

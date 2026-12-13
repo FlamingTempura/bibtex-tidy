@@ -1,6 +1,23 @@
 import { argsToOptions } from "./argsToOptions.ts";
 
 describe("argsToOptions", () => {
+	it("limits drop all caps to fields with the field-list flag", () => {
+		expect(
+			argsToOptions(["--drop-all-caps-fields=title,journal", "refs.bib"]),
+		).toEqual({
+			inputFiles: ["refs.bib"],
+			options: { dropAllCaps: ["title", "journal"] },
+			unknownArgs: [],
+		});
+		expect(argsToOptions(["refs.bib", "--drop-all-caps", "extra.bib"])).toEqual(
+			{
+				inputFiles: ["refs.bib", "extra.bib"],
+				options: { dropAllCaps: true },
+				unknownArgs: [],
+			},
+		);
+	});
+
 	it("parses v2 as a boolean flag", () => {
 		expect(argsToOptions(["--v2"]).options).toEqual({ v2: true });
 	});

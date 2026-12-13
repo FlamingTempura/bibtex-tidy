@@ -4,11 +4,15 @@ import type { ValueNode } from "../parsers/bibtexParser.ts";
 import type { Transform } from "../types.ts";
 import { renderValueNode, replaceValueNodeText } from "../valueNodes.ts";
 
-export function createDropAllCapsTransform(): Transform {
+export function createDropAllCapsTransform(fields?: string[]): Transform {
+	const includedFields =
+		fields && new Set(fields.map((name) => name.toLowerCase()));
 	const visit = (node: ValueNode, ctx: AstContext) => {
 		const field = closestAncestor(ctx, "field");
 		return [
-			field && !renderFieldValue(field).match(/[a-z]/)
+			field &&
+			(!includedFields || includedFields.has(field.name.toLowerCase())) &&
+			!renderFieldValue(field).match(/[a-z]/)
 				? replaceValueNodeText(node, titleCase(renderValueNode(node)))
 				: node,
 		];

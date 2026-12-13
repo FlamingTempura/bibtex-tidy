@@ -61,7 +61,11 @@ export function generateTransformPipeline(
 		pipeline.push(createFormatMonthsTransform(options.months === "numeric"));
 	}
 	if (options.dropAllCaps) {
-		pipeline.push(createDropAllCapsTransform());
+		pipeline.push(
+			createDropAllCapsTransform(
+				Array.isArray(options.dropAllCaps) ? options.dropAllCaps : undefined,
+			),
+		);
 	}
 	if (options.encodeUrls) {
 		pipeline.push(createEncodeUrlsTransform());
