@@ -22,3 +22,17 @@ expected: |
     url           = {http://example.com/something_with/unusual?characters=faoo#bar},
     volume        = {Volume VII}
   }
+---
+title: drop all caps for selected fields
+options:
+  dropAllCaps: [Title, JOURNAL]
+input: |
+  @article{example,title={AN EXAMPLE},publisher={IEEE},institution={UFRJ},school={MIT},journal={EXAMPLE JOURNAL}}
+expected: |
+  @article{example,
+    title         = {An Example},
+    publisher     = {IEEE},
+    institution   = {UFRJ},
+    school        = {MIT},
+    journal       = {Example Journal}
+  }

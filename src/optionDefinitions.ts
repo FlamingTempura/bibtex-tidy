@@ -326,13 +326,21 @@ export const optionDefinitions = [
 	},
 	{
 		key: "dropAllCaps",
-		cli: { "--drop-all-caps": true },
-		toCLI: (val) => (val ? "--drop-all-caps" : undefined),
+		cli: {
+			"--drop-all-caps": true,
+			"--drop-all-caps-fields": (args) => args,
+		},
+		toCLI: (val) => {
+			if (Array.isArray(val) && val.length > 0) {
+				return `--drop-all-caps-fields=${val.join(",")}`;
+			}
+			return val === true ? "--drop-all-caps" : undefined;
+		},
 		title: "Drop all caps",
 		description: [
-			"Where values are all caps, make them title case. For example, {JOURNAL OF TEA} will become {Journal of Tea}. Roman numerals will be left unchanged.",
+			"Where values are all caps, make them title case. For example, {JOURNAL OF TEA} will become {Journal of Tea}. Roman numerals will be left unchanged. Use --drop-all-caps-fields=title,booktitle to limit the conversion to specific fields.",
 		],
-		type: "boolean",
+		type: "boolean | string[]",
 		defaultValue: false,
 	},
 	{

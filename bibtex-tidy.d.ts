@@ -111,9 +111,9 @@ declare type BibTeXTidyOptions = {
     /**
      * Drop all caps
      *
-     * Where values are all caps, make them title case. For example, {JOURNAL OF TEA} will become {Journal of Tea}. Roman numerals will be left unchanged.
+     * Where values are all caps, make them title case. For example, {JOURNAL OF TEA} will become {Journal of Tea}. Roman numerals will be left unchanged. Use --drop-all-caps-fields=title,booktitle to limit the conversion to specific fields.
      */
-    dropAllCaps?: boolean;
+    dropAllCaps?: boolean | string[];
     /**
      * Escape special characters
      *
