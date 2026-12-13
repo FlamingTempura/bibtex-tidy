@@ -184,6 +184,12 @@ export type BibTeXTidyOptions = {
 	 */
 	generateKeys?: boolean | string;
 	/**
+	 * Lowercase author separators
+	 *
+	 * Normalize AND and other capitalizations of and between authors. Braced names retain their text.
+	 */
+	normalizeAuthorSeparators?: boolean;
+	/**
 	 * Maximum authors
 	 *
 	 * Truncate authors if above a given number into "and others".

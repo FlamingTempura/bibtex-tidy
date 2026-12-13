@@ -163,6 +163,12 @@ async function testWeb(page: Page, input: string, options_: Options = {}) {
 		await setCheckbox(page, "removeBraces", false);
 	}
 
+	await setCheckbox(
+		page,
+		"normalizeAuthorSeparators",
+		!!options.normalizeAuthorSeparators,
+	);
+
 	if (options.maxAuthors) {
 		await setCheckbox(page, "maxAuthors", true);
 		await setValue(page, "maxAuthorsNum", String(options.maxAuthors));

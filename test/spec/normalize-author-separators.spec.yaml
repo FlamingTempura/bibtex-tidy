@@ -1,0 +1,32 @@
+title: normalize unbraced and separators only in author values
+options:
+  normalizeAuthorSeparators: true
+input: |
+  @article{braced,
+    author={R. Pollice AND {Research AND Development} AnD P. Chen},
+    title={Study AND Analysis}
+  }
+  @article{quoted,
+    AUTHOR="D. Anderson AND M. Bond",
+    editor="P. Author AND E. Editor"
+  }
+expected: |
+  @article{braced,
+    author        = {R. Pollice and {Research AND Development} and P. Chen},
+    title         = {Study AND Analysis}
+  }
+  @article{quoted,
+    author        = "D. Anderson and M. Bond",
+    editor        = "P. Author AND E. Editor"
+  }
+---
+title: preserve author separator case by default
+options: {}
+input: |
+  @article{example,
+    author={R. Pollice AND P. Chen}
+  }
+expected: |
+  @article{example,
+    author        = {R. Pollice AND P. Chen}
+  }
