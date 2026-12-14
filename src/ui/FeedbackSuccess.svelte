@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { BibTeXTidyResult } from "../index.ts";
+import { formatKeyReplacements } from "../keyReplacements.ts";
 import type { OptionsNormalized } from "../optionUtils.ts";
 
 type Props = {
@@ -62,6 +63,13 @@ let dupes = $derived(
 					<li>{dupe.message}</li>
 				{/each}
 			</ul>
+		{/if}
+
+		{#if result.keyReplacements?.length}
+			<label>
+				Citation key replacements
+				<textarea readonly rows="3" value={formatKeyReplacements(result.keyReplacements)}></textarea>
+			</label>
 		{/if}
 	</div>
 </div>

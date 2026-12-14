@@ -5,6 +5,7 @@ export type OptionDefinition<K extends keyof CLIOptions = keyof CLIOptions> = {
 		key: P;
 		cli: Record<string, CLIOptions[P] | ((args: string[]) => CLIOptions[P])>;
 		toCLI?: (val: CLIOptions[P], opt: Options) => string | undefined;
+		valueLimit?: number;
 		title: string;
 		description?: string[];
 		examples?: string[];
@@ -80,6 +81,25 @@ export const optionDefinitions = [
 		],
 		type: "string",
 		defaultValue: undefined,
+	},
+	{
+		key: "keyReplacementsPath",
+		cli: {
+			"--save-key-replacements": (args) => {
+				if (args.length !== 1 || !args[0]) {
+					console.error("--save-key-replacements requires one output path");
+					process.exit(1);
+				}
+				return args[0];
+			},
+		},
+		valueLimit: 1,
+		title: "Save citation key replacements",
+		description: [
+			"Write unambiguous citation key replacements when merging a single bibliography, one old key and its retained key per line.",
+		],
+		examples: ["--save-key-replacements=keys.txt"],
+		type: "string",
 	},
 	{
 		key: "modify",

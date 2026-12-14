@@ -1,12 +1,14 @@
 import "../polyfills.ts";
 import assert from "node:assert";
-import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, stat, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { argv, exit, versions } from "node:process";
 import { text } from "node:stream/consumers";
 import { manPage } from "../__generated__/manPage.ts";
 import type { BibTeXTidyOptions } from "../__generated__/optionsType.ts";
 import { version } from "../__generated__/version.ts";
 import { type BibTeXTidyResult, tidy } from "../index.ts";
+import { formatKeyReplacements } from "../keyReplacements.ts";
 import { argsToOptions } from "./argsToOptions.ts";
 
 const nodeVer = Number(versions.node.split(".")[0]);
@@ -41,6 +43,28 @@ async function start(): Promise<void> {
 	if (options.help || (inputFiles.length === 0 && !hasStdin)) {
 		console.log(manPage.join("\n"));
 		exit(0);
+	}
+
+	if (options.keyReplacementsPath) {
+		if (inputFiles.length > 1) {
+			console.error("--save-key-replacements accepts only one input file");
+			exit(1);
+		}
+		const inputPath = inputFiles[0] === "-" ? undefined : inputFiles[0];
+		const bibliographyPaths = [inputPath, options.outputPath];
+		const implicitBackup =
+			!options.v2 && !options.outputPath && !options.modify;
+		if (inputPath && (options.backup ?? implicitBackup)) {
+			bibliographyPaths.push(`${options.outputPath ?? inputPath}.original`);
+		}
+		for (const path of bibliographyPaths) {
+			if (path && (await sameFile(path, options.keyReplacementsPath))) {
+				console.error(
+					"--save-key-replacements must use a separate file from the bibliography and its backup",
+				);
+				exit(1);
+			}
+		}
 	}
 
 	const deprecatedStdInFlag = inputFiles.includes("-");
@@ -81,7 +105,10 @@ async function tidyStdIn(options: BibTeXTidyOptions) {
 	}
 
 	console.log("Tidying...");
-	const result = tidy(await text(process.stdin), options);
+	const result = await tidyWithKeyReplacements(
+		await text(process.stdin),
+		options,
+	);
 
 	if (options.outputPath) {
 		await tidyToOutputFile(result, options.outputPath, options);
@@ -114,7 +141,10 @@ async function tidyInputFiles(
 
 		console.log("Tidying...");
 		for (const inputFile of inputFiles) {
-			const result = tidy(await readFile(inputFile, "utf8"), options);
+			const result = await tidyWithKeyReplacements(
+				await readFile(inputFile, "utf8"),
+				options,
+			);
 			await tidyToOutputFile(result, inputFile, options);
 		}
 	} else if (inputFiles.length > 1) {
@@ -128,7 +158,10 @@ async function tidyInputFiles(
 
 		console.log("Tidying...");
 		assert(inputFiles[0]);
-		const result = tidy(await readFile(inputFiles[0], "utf8"), options);
+		const result = await tidyWithKeyReplacements(
+			await readFile(inputFiles[0], "utf8"),
+			options,
+		);
 
 		if (options.outputPath) {
 			await tidyToOutputFile(result, options.outputPath, options);
@@ -136,6 +169,43 @@ async function tidyInputFiles(
 			tidyToStdout(result);
 		}
 	}
+}
+
+async function sameFile(first: string, second: string): Promise<boolean> {
+	const a = resolve(first);
+	const b = resolve(second);
+	if (
+		a === b ||
+		(process.platform === "win32" && a.toLowerCase() === b.toLowerCase())
+	) {
+		return true;
+	}
+	try {
+		const [firstStat, secondStat] = await Promise.all([stat(a), stat(b)]);
+		return (
+			firstStat.ino !== 0 &&
+			firstStat.ino === secondStat.ino &&
+			firstStat.dev === secondStat.dev
+		);
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+		throw error;
+	}
+}
+
+async function tidyWithKeyReplacements(
+	input: string,
+	options: BibTeXTidyOptions,
+): Promise<BibTeXTidyResult> {
+	const result = tidy(input, options);
+	if (options.keyReplacementsPath) {
+		await writeFile(
+			options.keyReplacementsPath,
+			formatKeyReplacements(result.keyReplacements ?? []),
+			"utf8",
+		);
+	}
+	return result;
 }
 
 function tidyToStdout(result: BibTeXTidyResult) {

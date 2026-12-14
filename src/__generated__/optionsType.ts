@@ -26,6 +26,12 @@ export type BibTeXTidyOptions = {
 	 */
 	outputPath?: string;
 	/**
+	 * Save citation key replacements
+	 *
+	 * Write unambiguous citation key replacements when merging a single bibliography, one old key and its retained key per line.
+	 */
+	keyReplacementsPath?: string;
+	/**
 	 * Modify input files
 	 *
 	 * Overwrite the original input files with the tidied result. This is enabled by default but will be disabled by default in v2. For v1, use --no-modify to output to stdout instead of overwriting the input files.

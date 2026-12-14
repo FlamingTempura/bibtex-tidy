@@ -7,6 +7,7 @@ export type Transform = {
 	apply: (ast: RootNode) => {
 		ast: RootNode;
 		warnings?: Warning[];
+		keyReplacements?: KeyReplacement[];
 	};
 };
 
@@ -18,8 +19,12 @@ export type Warning = (
 	message: string;
 };
 
+export type KeyReplacement = { from: string; to: string };
+
 export type BibTeXTidyResult = {
 	bibtex: string;
 	warnings: Warning[];
 	count: number;
+	/** Unambiguous changes from citation keys removed by merging to retained keys. */
+	keyReplacements?: KeyReplacement[];
 };

@@ -5,7 +5,7 @@ import type { Options } from "./optionUtils.ts";
 import { normalizeOptions } from "./optionUtils.ts";
 import { isNodeType, parseBibTeX } from "./parsers/bibtexParser.ts";
 import { generateTransformPipeline } from "./pipeline.ts";
-import type { BibTeXTidyResult, Warning } from "./types.ts";
+import type { BibTeXTidyResult, KeyReplacement, Warning } from "./types.ts";
 import { convertCRLF } from "./utils.ts";
 
 const verbose = false;
@@ -16,6 +16,7 @@ export function tidy(input: string, options_: Options = {}): BibTeXTidyResult {
 	let ast = parseBibTeX(inputFixed);
 	const pipeline = generateTransformPipeline(options);
 
+	const keyReplacements: KeyReplacement[] = [];
 	const warnings: Warning[] = ast.children.flatMap((child) =>
 		isNodeType(child, "block") &&
 		isNodeType(child.block, "entry") &&
@@ -41,9 +42,17 @@ export function tidy(input: string, options_: Options = {}): BibTeXTidyResult {
 			console.log(logAST(ast));
 		}
 		if (result.warnings) warnings.push(...result.warnings);
+		if (result.keyReplacements) {
+			keyReplacements.push(...result.keyReplacements);
+		}
 	}
 
 	const bibtex = formatBibtex(ast);
 
-	return { bibtex, warnings, count: getEntries(ast).length };
+	return {
+		bibtex,
+		warnings,
+		count: getEntries(ast).length,
+		...(keyReplacements.length > 0 ? { keyReplacements } : {}),
+	};
 }

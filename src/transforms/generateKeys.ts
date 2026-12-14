@@ -14,7 +14,14 @@ export function createGenerateKeysTransform(template: string): Transform {
 						if (!isNodeType(node.block, "entry")) return [node];
 						const key = newKeys.get(node.block);
 						return [
-							key ? node.with({ block: node.block.with({ key }) }) : node,
+							key
+								? node.with({
+										block: node.block.with({
+											key,
+											originalKey: node.block.key ?? "",
+										}),
+									})
+								: node,
 						];
 					},
 				}),
