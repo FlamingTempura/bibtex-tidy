@@ -69,6 +69,8 @@ class StringNode extends BaseNode {
 export class EntryNode extends BaseNode {
 	type = "entry" as const;
 	key?: string;
+	/** Citation key before key generation, or an empty string for a keyless entry. */
+	originalKey?: string;
 	keyEnded?: boolean;
 	fields: FieldNode[];
 	wrapType: "{" | "(";

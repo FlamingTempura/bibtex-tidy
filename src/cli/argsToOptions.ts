@@ -7,13 +7,18 @@ import { parseCLIArguments } from "../parsers/argsParser.ts";
 
 const cliOptions: Record<
 	string,
-	{ takesValues: boolean; apply: (options: CLIOptions, args: string[]) => void }
+	{
+		takesValues: boolean;
+		valueLimit?: number;
+		apply: (options: CLIOptions, args: string[]) => void;
+	}
 > = {};
 
 function registerOption<K extends keyof CLIOptions>(def: OptionDefinition<K>) {
 	for (const [cliArg, value] of Object.entries(def.cli)) {
 		cliOptions[cliArg] = {
 			takesValues: typeof value === "function",
+			valueLimit: def.valueLimit,
 			apply: (options, args) => {
 				options[def.key] = typeof value === "function" ? value(args) : value;
 			},
@@ -41,6 +46,7 @@ export function argsToOptions(
 		argv,
 		skipInputArgs,
 		(key) => cliOptions[key]?.takesValues ?? true,
+		(key) => cliOptions[key]?.valueLimit,
 	);
 
 	const options: CLIOptions = {};

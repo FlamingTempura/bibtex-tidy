@@ -19,6 +19,7 @@ export function parseCLIArguments(
 	argv: string[],
 	noTrailingInputPaths?: boolean,
 	acceptsValues: (key: string) => boolean = () => true,
+	valueLimit: (key: string) => number | undefined = () => undefined,
 ): Record<string, string[]> {
 	let inputPaths: string[] = [];
 	const keyValues: Record<string, string[]> = {};
@@ -58,6 +59,7 @@ export function parseCLIArguments(
 			}
 		} else if (currKey) {
 			currValues.push(arg);
+			if (currValues.length === valueLimit(currKey)) flushKey();
 		} else {
 			inputPaths.push(arg);
 		}

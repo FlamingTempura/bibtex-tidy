@@ -30,6 +30,7 @@ describe("FeedbackSuccess", () => {
 		expect(screen.getByText("Successful!")).toBeInTheDocument();
 		expect(screen.getByText(/Tidied\s+2\s+entries\./)).toBeInTheDocument();
 		expect(screen.getByText(/No\s+duplicates/)).toBeInTheDocument();
+		expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 	});
 
 	it("renders non-duplicate warnings separately and reports duplicates found", () => {
@@ -77,6 +78,22 @@ describe("FeedbackSuccess", () => {
 				"Cannot escape character ↳ (U+21B3) in author without LaTeX packages or special fonts.",
 			),
 		).toBeInTheDocument();
+	});
+
+	it("shows citation replacements as copyable text", () => {
+		const result: BibTeXTidyResult = {
+			bibtex: "",
+			count: 1,
+			warnings: [],
+			keyReplacements: [{ from: "anzahlprim", to: "riemann1859" }],
+		};
+		render(FeedbackSuccess, { options: baseOptions, result });
+
+		const replacements = screen.getByRole("textbox", {
+			name: "Citation key replacements",
+		});
+		expect(replacements).toHaveValue("anzahlprim riemann1859\n");
+		expect(replacements).toHaveAttribute("readonly");
 	});
 
 	it("uses merged wording when merge mode is enabled", () => {

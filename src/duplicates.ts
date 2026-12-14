@@ -3,14 +3,18 @@ import { renderFieldValue } from "./fieldValues.ts";
 import type { DuplicateRule, MergeStrategy } from "./optionUtils.ts";
 import type { EntryNode } from "./parsers/bibtexParser.ts";
 import { parseNameList } from "./parsers/nameFieldParser.ts";
-import type { Warning } from "./types.ts";
+import type { KeyReplacement, Warning } from "./types.ts";
 import { alphaNum } from "./utils.ts";
 
 export function checkForDuplicates(
 	entries: EntryNode[],
 	duplicateRules?: DuplicateRule[],
 	merge?: MergeStrategy,
-): { entries: Set<EntryNode>; warnings: Warning[] } {
+): {
+	entries: Set<EntryNode>;
+	warnings: Warning[];
+	keyReplacements: KeyReplacement[];
+} {
 	const rules = new Map<DuplicateRule, boolean>();
 
 	if (duplicateRules) {
@@ -24,7 +28,10 @@ export function checkForDuplicates(
 		rules.set("key", false);
 	}
 
-	const duplicateEntries = new Set<EntryNode>();
+	const mergeTargets = new Map<EntryNode, EntryNode[]>();
+	const originalKeys = merge
+		? entries.map((entry) => entry.originalKey ?? entry.key)
+		: [];
 	// Warnings to be output at the end
 	const warnings: Warning[] = [];
 
@@ -108,7 +115,9 @@ export function checkForDuplicates(
 			}
 
 			if (duplicateOf && doMerge) {
-				duplicateEntries.add(entry);
+				const targets = mergeTargets.get(entry) ?? [];
+				targets.push(duplicateOf);
+				mergeTargets.set(entry, targets);
 				mergeEntries(merge, duplicateOf, entry);
 			}
 			if (warning) {
@@ -121,7 +130,63 @@ export function checkForDuplicates(
 		}
 	}
 
-	return { entries: duplicateEntries, warnings };
+	return {
+		entries: new Set(mergeTargets.keys()),
+		warnings,
+		keyReplacements: resolveKeyReplacements(
+			entries,
+			originalKeys,
+			mergeTargets,
+		),
+	};
+}
+
+function resolveKeyReplacements(
+	entries: EntryNode[],
+	originalKeys: (string | undefined)[],
+	mergeTargets: Map<EntryNode, EntryNode[]>,
+): KeyReplacement[] {
+	if (mergeTargets.size === 0) return [];
+
+	const participants = new Set(mergeTargets.keys());
+	for (const targets of mergeTargets.values()) {
+		for (const target of targets) participants.add(target);
+	}
+	const removedKeys = new Set<string>();
+	const retainedKeys = new Map<string, number>();
+	const finalKeys = new Map<EntryNode, string | undefined>();
+	const replacements = new Map<string, string | undefined>();
+
+	// Each entry can only merge into an earlier one. Resolve chains using the
+	// final keys, which may change during merging with the "last" strategy.
+	for (const [index, entry] of entries.entries()) {
+		const targets = mergeTargets.get(entry);
+		const firstTarget = targets?.[0];
+		const candidate = firstTarget ? finalKeys.get(firstTarget) : entry.key;
+		const key = targets?.some((target) => finalKeys.get(target) !== candidate)
+			? undefined
+			: candidate;
+		finalKeys.set(entry, key);
+		if (!targets && key) {
+			retainedKeys.set(key, (retainedKeys.get(key) ?? 0) + 1);
+		}
+
+		const original = originalKeys[index];
+		if (!original) continue;
+		if (participants.has(entry)) removedKeys.add(original);
+		const previous = replacements.get(original);
+		replacements.set(
+			original,
+			replacements.has(original) && previous !== key ? undefined : key,
+		);
+	}
+
+	return Array.from(removedKeys).flatMap((from) => {
+		const to = replacements.get(from);
+		return to && retainedKeys.get(to) === 1 && !retainedKeys.has(from)
+			? [{ from, to }]
+			: [];
+	});
 }
 
 function mergeEntries(

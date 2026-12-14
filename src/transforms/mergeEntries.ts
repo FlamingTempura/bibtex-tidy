@@ -31,7 +31,11 @@ export function createMergeEntriesTransform(
 						: [node],
 			});
 
-			return { ast: result, warnings: duplicates.warnings };
+			return {
+				ast: result,
+				warnings: duplicates.warnings,
+				keyReplacements: duplicates.keyReplacements,
+			};
 		},
 	};
 }
