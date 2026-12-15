@@ -160,6 +160,12 @@ export type BibTeXTidyOptions = {
 	 */
 	encodeUrls?: boolean;
 	/**
+	 * URL macros
+	 *
+	 * Treat the first braced argument of these LaTeX commands as a URL in any field. Use with --escape to preserve URLs or with --encode-urls to encode them.
+	 */
+	urlMacros?: string[];
+	/**
 	 * Tidy comments
 	 *
 	 * Remove whitespace surrounding comments.

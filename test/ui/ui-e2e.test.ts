@@ -77,6 +77,9 @@ async function testWeb(page: Page, input: string, options_: Options = {}) {
 	}
 	await setCheckbox(page, "stripComments", !!options.stripComments);
 	await setCheckbox(page, "encodeUrls", !!options.encodeUrls);
+	if ((options.encodeUrls || options.escape) && options.urlMacros) {
+		await setValue(page, "urlMacros", options.urlMacros.join(" "));
+	}
 	await setCheckbox(page, "tidyComments", !!options.tidyComments);
 	await setCheckbox(page, "trailingCommas", !!options.trailingCommas);
 	await setCheckbox(page, "removeEmptyFields", !!options.removeEmptyFields);

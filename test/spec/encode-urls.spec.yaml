@@ -9,3 +9,64 @@ expected: |
   @inproceedings{Smith2009,
     url           = {http://example.com/something\%5Fwith/unusual?characters=faoo#bar}
   }
+---
+title: encode the first braced argument of configured URL macros
+options:
+  encodeUrls: true
+  escape: new
+  urlMacros: [url, href, archiveurl]
+input: |
+  @misc{links,
+    howpublished = {\url {https://example.com/a_b} and \href [page=1]{https://example.com/c_d} {link_label}},
+    note = "\archiveurl{https://example.com/e\_f} and \unrelated{x_y}",
+    url = {https://example.com/g_h}
+  }
+expected: |
+  @misc{links,
+    howpublished  = {\url {https://example.com/a\%5Fb} and \href [page=1]{https://example.com/c\%5Fd} {link_label}},
+    note          = "\archiveurl{https://example.com/e\%5Ff} and \unrelated{x_y}",
+    url           = {https://example.com/g\%5Fh}
+  }
+---
+title: encode only the url field when no URL macros are configured
+options:
+  encodeUrls: true
+input: |
+  @misc{links,
+    note = {\url{https://example.com/a_b}},
+    url = {https://example.com/c_d}
+  }
+expected: |
+  @misc{links,
+    note          = {\url{https://example.com/a_b}},
+    url           = {https://example.com/c\%5Fd}
+  }
+
+---
+title: preserve detached URL macros while escaping other text
+options:
+  escape: new
+  urlMacros: [url, href, archiveurl]
+input: |
+  @misc{links,
+    howpublished = {archived_link \url {https://example.com/a_b} and \href [pdfnewwindow={with_option}]{https://example.com/c_d} {link_label}},
+    note = {\archiveurl {https://example.com/e_f} and \unrelated{x_y}}
+  }
+expected: |
+  @misc{links,
+    howpublished  = {archived\_link \url {https://example.com/a_b} and \href [pdfnewwindow={with_option}]{https://example.com/c_d} {link_label}},
+    note          = {\archiveurl {https://example.com/e_f} and \unrelated{x_y}}
+  }
+---
+title: preserve the label of a configured URL macro in a url field
+options:
+  encodeUrls: true
+  urlMacros: [href]
+input: |
+  @misc{link,
+    url = {\href [page=1]{https://example.com/a_b} {link_label}}
+  }
+expected: |
+  @misc{link,
+    url           = {\href [page=1]{https://example.com/a\%5Fb} {link_label}}
+  }

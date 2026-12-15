@@ -34,6 +34,7 @@ let transformSpecialCharactersMode = $derived<
 			: "escape",
 );
 let encodeUrls = $derived(options.encodeUrls ?? false);
+let urlMacros = $derived(options.urlMacros?.join(" ") ?? "");
 let removeEmptyFields = $derived(options.removeEmptyFields ?? false);
 let removeDuplicateFields = $derived(options.removeDuplicateFields ?? false);
 
@@ -224,6 +225,19 @@ const splitFields = (checked: boolean, value: string): string[] | undefined =>
 		checked={encodeUrls}
 		onchange={(v) => updateOptions({ encodeUrls: v })}
 	/>
+
+	{#if encodeUrls || (transformSpecialCharactersEnabled && transformSpecialCharactersMode !== "unescape")}
+		<label>
+			URL macros in other fields
+			<TextAreaInput
+				name="urlMacros"
+				spellcheck="false"
+				placeholder="url href"
+				value={urlMacros}
+				oninput={(v) => updateOptions({ urlMacros: splitFields(true, v) })}
+			/>
+		</label>
+	{/if}
 
 	<Option
 		option="removeEmptyFields"

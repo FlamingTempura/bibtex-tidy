@@ -424,6 +424,20 @@ export const optionDefinitions = [
 		defaultValue: false,
 	},
 	{
+		key: "urlMacros",
+		cli: { "--url-macros": (args) => args },
+		toCLI: (val, opt) =>
+			(opt.encodeUrls || opt.escape) && val?.some(Boolean)
+				? `--url-macros=${val.filter(Boolean).join(",")}`
+				: undefined,
+		title: "URL macros",
+		description: [
+			"Treat the first braced argument of these LaTeX commands as a URL in any field. Use with --escape to preserve URLs or with --encode-urls to encode them.",
+		],
+		examples: ["--url-macros=url,href"],
+		type: "string[]",
+	},
+	{
 		key: "tidyComments",
 		cli: { "--tidy-comments": true, "--no-tidy-comments": false },
 		toCLI: (val) => (val === false ? "--no-tidy-comments" : undefined),

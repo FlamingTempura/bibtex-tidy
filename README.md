@@ -201,6 +201,14 @@ bibtex-tidy references.bib
   --encode-urls, --no-encode-urls
       Replace invalid URL characters with percent encoded values.
       
+  --url-macros
+      Treat the first braced argument of these LaTeX commands as a URL in any
+      field. Use with --escape to preserve URLs or with --encode-urls to encode
+      them.
+
+      Examples:
+      --url-macros=url,href
+
   --tidy-comments, --no-tidy-comments
       Remove whitespace surrounding comments.
       

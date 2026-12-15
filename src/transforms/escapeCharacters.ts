@@ -3,6 +3,7 @@ import { type LatexNode, parseLaTeX } from "../parsers/latexParser.ts";
 import type { Transform, Warning } from "../types.ts";
 import { specialCharacters } from "../unicode.ts";
 import { coreSpecialCharacters } from "../unicodeCore.ts";
+import { createUrlMacroArgumentClassifier } from "./urlMacroArguments.ts";
 
 /**
  * The following fields are listed in the BibLaTeX documentation as verbatim (may contain
@@ -30,7 +31,11 @@ type ParsedEscape = {
 
 type LatexFragment = string | LatexNode;
 
-export function createEscapeCharactersTransform(newMode = false): Transform {
+export function createEscapeCharactersTransform(
+	newMode = false,
+	urlMacros: string[] = [],
+): Transform {
+	const classifyArgument = createUrlMacroArgumentClassifier(urlMacros);
 	const escapes = parseEscapes(
 		newMode ? coreSpecialCharacters : specialCharacters,
 	);
@@ -44,7 +49,12 @@ export function createEscapeCharactersTransform(newMode = false): Transform {
 				// Preserve existing commands and prune their arguments.
 				latexCommand: (node) => [node],
 
+				latexBlock: (node, ctx) =>
+					classifyArgument?.(node, ctx) ? [node] : ctx.next(),
+
 				latexText: (node, ctx) => {
+					if (classifyArgument?.(node, ctx)) return [node];
+
 					const field = closestAncestor(ctx, "field");
 					if (!field || VERBATIM_FIELDS.has(field.name)) return [node];
 
