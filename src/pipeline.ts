@@ -64,12 +64,17 @@ export function generateTransformPipeline(
 		pipeline.push(createDropAllCapsTransform());
 	}
 	if (options.encodeUrls) {
-		pipeline.push(createEncodeUrlsTransform());
+		pipeline.push(createEncodeUrlsTransform(options.urlMacros));
 	}
 	if (options.unescape) {
 		pipeline.push(createUnescapeCharactersTransform());
 	} else if (options.escape) {
-		pipeline.push(createEscapeCharactersTransform(options.escape === "new"));
+		pipeline.push(
+			createEscapeCharactersTransform(
+				options.escape === "new",
+				options.urlMacros,
+			),
+		);
 	}
 	pipeline.push(createFormatPageRangeTransform());
 	if (options.generateKeys) {
