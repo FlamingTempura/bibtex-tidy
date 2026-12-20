@@ -1,5 +1,6 @@
 import { getField } from "./ast.ts";
 import { renderFieldValue } from "./fieldValues.ts";
+import { formatValue } from "./format.ts";
 import type { DuplicateRule, MergeStrategy } from "./optionUtils.ts";
 import type { EntryNode } from "./parsers/bibtexParser.ts";
 import { parseNameList } from "./parsers/nameFieldParser.ts";
@@ -33,8 +34,11 @@ export function checkForDuplicates(
 	const dois = new Map<string, EntryNode>();
 	const citations = new Map<string, EntryNode>();
 	const abstracts = new Map<string, EntryNode>();
+	const doiRecipients = new Map<EntryNode, EntryNode>();
 
 	for (const entry of entries) {
+		let recipient: EntryNode | null | undefined;
+		let doiMatch: EntryNode | undefined;
 		for (const [rule, doMerge] of rules) {
 			let duplicateOf: EntryNode | undefined;
 			let warning: string | undefined;
@@ -59,6 +63,7 @@ export function checkForDuplicates(
 					const doi = alphaNum(field ? renderFieldValue(field) : "");
 					if (!doi) continue;
 					duplicateOf = dois.get(doi);
+					doiMatch = duplicateOf;
 					if (!duplicateOf) {
 						dois.set(doi, entry);
 					} else {
@@ -110,6 +115,12 @@ export function checkForDuplicates(
 			if (duplicateOf && doMerge) {
 				duplicateEntries.add(entry);
 				mergeEntries(merge, duplicateOf, entry);
+				if (merge === "combine") {
+					recipient =
+						recipient === undefined || recipient === duplicateOf
+							? duplicateOf
+							: null;
+				}
 			}
 			if (warning) {
 				warnings.push({
@@ -117,6 +128,21 @@ export function checkForDuplicates(
 					rule,
 					message: `Duplicate ${doMerge ? "removed" : "detected"}. ${warning}`,
 				});
+			}
+		}
+
+		// A merged entry can donate its DOI but remain in the duplicate index.
+		// Forward later fields only for an exact DOI and a single merge target.
+		if (!recipient) continue;
+		const doi = getField(entry, "doi");
+		if (!doi) continue;
+		const previous = getField(recipient, "doi");
+		if (!doiMatch && previous === doi) {
+			doiRecipients.set(entry, recipient);
+		} else if (doiMatch && previous) {
+			const retained = doiRecipients.get(doiMatch);
+			if (retained && formatValue(previous) === formatValue(doi)) {
+				mergeEntries(merge, retained, entry);
 			}
 		}
 	}
