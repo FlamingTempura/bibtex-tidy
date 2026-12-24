@@ -1,0 +1,37 @@
+title: omit selected fields by entry type
+options:
+  align: 0
+  blankLines: true
+  lowercase: false
+  omit: ["EPRINT[Article]", "year", "note[inproceedings]"]
+input: |
+  @ARTICLE{published,
+    eprint = {identifier},
+    note = {kept},
+    year = {2026},
+  }
+
+  @misc{preprint,
+    eprint = {identifier},
+    note = {kept},
+    year = {2026},
+  }
+
+  @InProceedings{conference,
+    eprint = {identifier},
+    note = {omitted},
+    year = {2026},
+  }
+expected: |
+  @ARTICLE{published,
+    note = {kept}
+  }
+
+  @misc{preprint,
+    eprint = {identifier},
+    note = {kept}
+  }
+
+  @InProceedings{conference,
+    eprint = {identifier}
+  }

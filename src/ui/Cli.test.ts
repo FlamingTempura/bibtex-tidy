@@ -47,4 +47,14 @@ describe("Cli", () => {
 			"bibtex-tidy --curly --align=13 --duplicates=key --no-remove-dupe-fields YOUR_FILE.bib",
 		);
 	});
+
+	it("quotes type-specific field selectors in the command preview", () => {
+		const options = { ...baseOptions, omit: ["eprint[article]", "year"] };
+
+		render(Cli, { options });
+
+		expect(document.querySelector("#cli")).toHaveTextContent(
+			"bibtex-tidy --omit='eprint[article]',year YOUR_FILE.bib",
+		);
+	});
 });
