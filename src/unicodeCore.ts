@@ -12,7 +12,6 @@ export const coreSpecialCharactersReversible = new Map<string, string>([
 	["0024", "\\$"],
 	["0025", "\\%"],
 	["0026", "\\&"],
-	["0040", "\\@"],
 	["005f", "\\_"],
 	["00c0", "\\`{A}"],
 	["00c1", "\\'{A}"],
