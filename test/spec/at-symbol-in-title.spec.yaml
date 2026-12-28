@@ -9,5 +9,5 @@ input: |
 expected: |
   @article{art,
     author        = {No, one},
-    title         = {{Blah blah blah blah blah blah blah blah blah blah blah blah blah blah \@blah blah blah blah blah.}}
+    title         = {{Blah blah blah blah blah blah blah blah blah blah blah blah blah blah @blah blah blah blah blah.}}
   }

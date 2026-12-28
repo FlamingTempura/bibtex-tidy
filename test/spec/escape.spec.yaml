@@ -8,7 +8,7 @@ input: |
   }
 expected: |
   @misc{q,
-    author        = {Chars \", \_, \$, \@, \&, \'{e}, ɛ, \={u}, {"}},
+    author        = {Chars \", \_, \$, @, \&, \'{e}, ɛ, \={u}, {"}},
     title         = {Math expression $\\alpha$ stay unescaped}
   }
 warnings:
@@ -26,6 +26,18 @@ input: |
 expected: |
   @misc{asterisk,
     title         = {What the f*ck}
+  }
+---
+title: keep at sign unescaped
+options:
+  escape: new
+input: |
+  @misc{at,
+    title = {DEEM@SIGMOD 2019 & more}
+  }
+expected: |
+  @misc{at,
+    title         = {DEEM@SIGMOD 2019 \& more}
   }
 ---
 title: keep vertical bar unescaped (#458)

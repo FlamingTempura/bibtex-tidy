@@ -9,3 +9,15 @@ expected: |
   @misc{q,
     author        = {Chars \ElsevierGlyph{21B3}}
   }
+---
+title: keep at sign unescaped with legacy escapes
+options:
+  escape: true
+input: |
+  @misc{at,
+    title = {DEEM@SIGMOD 2019 & more}
+  }
+expected: |
+  @misc{at,
+    title         = {DEEM@SIGMOD 2019 \& more}
+  }

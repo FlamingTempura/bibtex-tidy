@@ -3,7 +3,14 @@ import type { Transform } from "../types.ts";
 import { coreSpecialCharactersReversible } from "../unicodeCore.ts";
 import { renderValueNode, replaceValueNodeText } from "../valueNodes.ts";
 
-const coreUnescapeCharacters = [...coreSpecialCharactersReversible]
+// In LaTeX, \@ only adjusts spacing and prints nothing, so @ is never escaped.
+// Earlier versions did write \@, so it is still converted back.
+const atSignEscape: [string, string] = ["0040", "\\@"];
+
+const coreUnescapeCharacters = [
+	...coreSpecialCharactersReversible,
+	atSignEscape,
+]
 	.map(([codepoint, escaped]) => ({
 		character: String.fromCodePoint(Number.parseInt(codepoint, 16)),
 		escaped,
