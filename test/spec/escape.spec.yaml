@@ -67,3 +67,31 @@ expected: |
   @misc{latex,
     title         = {Outside \'{e}, inside \textit{é}, math $é$}
   }
+---
+title: leave verbatim fields unescaped whatever the case of the field name (#415)
+input: |
+  @inproceedings{verbatim,
+    Title = {Q&A},
+    DOI = {10.1007/978-3-030-58452-8_24},
+    Url = {https://example.com/a_b?c=1&d=50%25#e}
+  }
+expected: |
+  @inproceedings{verbatim,
+    title         = {Q\&A},
+    doi           = {10.1007/978-3-030-58452-8_24},
+    url           = {https://example.com/a_b?c=1&d=50%25#e}
+  }
+---
+title: leave verbatim fields unescaped when the field name keeps its case
+options:
+  lowercase: false
+input: |
+  @inproceedings{verbatim,
+    Title = {Q&A},
+    DOI = {10.1007/978-3-030-58452-8_24}
+  }
+expected: |
+  @inproceedings{verbatim,
+    Title         = {Q\&A},
+    DOI           = {10.1007/978-3-030-58452-8_24}
+  }

@@ -146,7 +146,10 @@ export function generateKeys(
 
 	for (const entry of entries) {
 		const entryValues = new Map(
-			entry.fields.map((field) => [field.name, renderFieldValue(field)]),
+			entry.fields.map((field) => [
+				field.name.toLocaleLowerCase(),
+				renderFieldValue(field),
+			]),
 		);
 		valuesByEntry.set(entry, entryValues);
 		const key = generateKey(entryValues, parsedTemplate);

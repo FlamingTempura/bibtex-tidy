@@ -46,7 +46,9 @@ export function createEscapeCharactersTransform(newMode = false): Transform {
 
 				latexText: (node, ctx) => {
 					const field = closestAncestor(ctx, "field");
-					if (!field || VERBATIM_FIELDS.has(field.name)) return [node];
+					if (!field || VERBATIM_FIELDS.has(field.name.toLocaleLowerCase())) {
+						return [node];
+					}
 
 					const isQuoted = closestAncestor(ctx, "quoted") !== undefined;
 
