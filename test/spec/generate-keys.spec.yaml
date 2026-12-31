@@ -645,3 +645,20 @@ expected: |
     year          = 2000,
     title         = "Baa baa"
   }
+
+---
+title: Generate Keys (field names with capitals)
+options:
+  generateKeys: true
+input: |
+  @article{old,
+    Author = {Knuth, Donald E.},
+    TITLE = {Literate Programming},
+    Year = 1984
+  }
+expected: |
+  @article{knuth1984literate,
+    author        = {Knuth, Donald E.},
+    title         = {Literate Programming},
+    year          = 1984
+  }
